@@ -2,7 +2,7 @@
   "version": 1,
   "units": "mm",
   "status": "preliminary",
-  "source": "Cafe_de_Mazenod_Project_v1.0.md, 2026-12-06, раздел 2.2; оригиналы ещё не сверены в репозитории",
+  "source": "Cafe_de_Mazenod_Project_v1.0.md, 2026-12-06, раздел 2.2; оригиналы ещё не сверены в репозитории; уточнённые обмеры 07.12.2026",
   "axes": {
     "origin": "условный угол низкого зала у стены лестницы/портала",
     "x": "от стены портала к противоположной стене",
@@ -16,14 +16,14 @@
       "note": "Рукописный обмер, не перепроверен"
     },
     "width": {
-      "mm": 5980,
-      "status": "estimate",
-      "note": "3500 + 2100 + 380; проверить чистый габарит и привязку"
+      "mm": 5730,
+      "status": "reported",
+      "note": "Точная ширина низкого зала; уточнение владельца 07.12.2026."
     },
     "hall_length": {
       "mm": 6250,
-      "status": "estimate",
-      "note": "2350 + предположительно 3900"
+      "status": "reported",
+      "note": "Длина высокого холла; уточнение владельца 07.12.2026."
     },
     "low_height": {
       "mm": 2900,
@@ -31,9 +31,9 @@
       "note": "Высота низкого потолка"
     },
     "hall_height": {
-      "mm": null,
-      "status": "unknown",
-      "note": "9 м на схеме неоднозначно; не использовать как высоту"
+      "mm": 9000,
+      "status": "reported",
+      "note": "9 м; уточнение владельца 07.12.2026."
     },
     "long_stair_width": {
       "mm": 1350,
@@ -86,9 +86,9 @@
       "note": "Привязка на схеме; уточнить направление. Не считать вертикальным просветом"
     },
     "under_stair_headroom": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Измерить вертикально от чистого пола до нижней поверхности в местах мебели и прохода"
+      "mm": 2900,
+      "status": "reported",
+      "note": "В предполагаемом месте стойки; локальная величина, не подтверждённая моделью; уточнение владельца 07.12.2026."
     },
     "projection_a": {
       "mm": 365,
@@ -116,24 +116,24 @@
       "note": "У границы потолка; направление уточнить"
     },
     "portal_depth": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Глубина ниши"
+      "mm": 380,
+      "status": "estimate",
+      "note": "Принята владельцем предварительно."
     },
     "portal_height": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Высота портала"
+      "mm": 2680,
+      "status": "estimate",
+      "note": "2900 − 220 по уточнению владельца."
     },
     "portal_start": {
       "mm": null,
       "status": "unknown",
-      "note": "Привязка от торца"
+      "note": "От низкого торца вдоль стены до ближайшего края портала. Не измерено; в эскизе центрируем портал."
     },
     "corridor_length": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Не использовать прежнюю оценку 5 м"
+      "mm": 5000,
+      "status": "reported",
+      "note": "Длина коридора; уточнение владельца 07.12.2026."
     },
     "wall_thickness": {
       "mm": null,
@@ -141,64 +141,96 @@
       "note": "Измерить по проёмам"
     },
     "church_door_offset": {
-      "mm": null,
-      "status": "unknown",
-      "note": "От угла высокой стены"
+      "mm": 850,
+      "status": "estimate",
+      "note": "2350 − 1500; от высокого торца условно."
     },
     "church_door_height": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Высота чистого проёма"
+      "mm": 2500,
+      "status": "reported",
+      "note": "Высота двери; уточнение владельца 07.12.2026."
     },
     "long_stair_run": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Длина проекции марша"
+      "mm": 6250,
+      "status": "reported",
+      "note": "Сообщённая проекция; включение площадки требует сверки; уточнение владельца 07.12.2026."
     },
     "short_stair_run": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Длина проекции марша"
+      "mm": 1500,
+      "status": "reported",
+      "note": "Проекция короткого марша; уточнение владельца 07.12.2026."
     },
     "landing_length": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Площадка"
+      "mm": 1320,
+      "status": "reported",
+      "note": "Длина площадки; уточнение владельца 07.12.2026."
     },
     "landing_width": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Площадка"
+      "mm": 1350,
+      "status": "reported",
+      "note": "Ширина площадки; уточнение владельца 07.12.2026."
     },
     "stair_rise_total": {
       "mm": null,
       "status": "unknown",
-      "note": "Перепад отметок"
+      "note": "Полная высота верхнего марша не сообщена; 2900 — высота площадки."
     },
     "window_width": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Арочное окно"
+      "mm": 1000,
+      "status": "reported",
+      "note": "Ширина окна; уточнение владельца 07.12.2026."
     },
     "window_height": {
-      "mm": null,
-      "status": "unknown",
-      "note": "Арочное окно"
+      "mm": 2000,
+      "status": "reported",
+      "note": "Полная высота окна; уточнение владельца 07.12.2026."
     },
     "window_sill": {
-      "mm": null,
-      "status": "unknown",
-      "note": "От пола"
+      "mm": 4000,
+      "status": "reported",
+      "note": "Подоконник от пола; уточнение владельца 07.12.2026."
     },
     "window_offset": {
-      "mm": null,
-      "status": "unknown",
-      "note": "От угла стены"
+      "mm": 2000,
+      "status": "reported",
+      "note": "От угла; выбор угла условный; уточнение владельца 07.12.2026."
+    },
+    "landing_height": {
+      "mm": 2900,
+      "status": "reported",
+      "note": "От пола до площадки, не полная высота лестницы; уточнение владельца 07.12.2026."
+    },
+    "corridor_height": {
+      "mm": 2900,
+      "status": "reported",
+      "note": "Высота прохода; уточнение владельца 07.12.2026."
     }
   },
   "verified_geometry": {
     "status": "missing",
     "elements": [],
     "cameras": []
+  },
+  "preview_assumptions": {
+    "status": "estimate",
+    "hall_width": "равна ширине низкого зала",
+    "wall_thickness_mm": 200,
+    "slab_thickness_mm": 180,
+    "landing_in_long_run": true,
+    "long_risers": 17,
+    "short_risers": 5,
+    "short_riser_mm": 170,
+    "portal_centered": true,
+    "door_offset_from": "высокий торец",
+    "window_offset_from": "высокий торец, стена лестницы",
+    "corridor_side": "противоположная стена от лестницы",
+    "stair_orientation": "длинный марш вдоль x=0 к высокому торцу; короткий поворачивает в сторону +x",
+    "omissions": [
+      "непривязанные выступы",
+      "перила",
+      "конструктив лестницы",
+      "инженерные сети"
+    ],
+    "warning": "Ни одна условная величина не подтверждает пригодность прохода или стойки. Ступени не для строительства."
   }
 }

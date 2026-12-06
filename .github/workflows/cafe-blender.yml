@@ -17,7 +17,7 @@ concurrency:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: Cafe-de-Mazenod
@@ -33,16 +33,15 @@ jobs:
       - name: Generate preliminary Blender model
         run: |
           mkdir -p output
-          blender --background --python-exit-code 1 --python tools/build_room.py -- --preview --output output/preview.blend
+          blender --background --python-exit-code 1 --python tools/build_room.py -- --preview --render --output output/preview.blend
           test -s output/preview.blend
-          cp 02_Архитектура/envelope-preview.svg output/envelope-preview.svg
           cp 01_Обмеры/MEASUREMENTS.md output/MEASUREMENTS.md
           cp 01_Обмеры/room.json output/room.json
-          printf '%s\n' 'PRELIMINARY ENVELOPE ONLY. No stairs, wall openings or furniture. SVG is the original baseline sketch, not regenerated from room.json.' > output/STATUS.txt
+          printf '%s\n' 'PRELIMINARY ARCHITECTURE ONLY. Stair, wall thickness and opening positions are schematic. No furniture. Not for construction.' > output/STATUS.txt
       - name: Upload preliminary model and source parameters
         uses: actions/upload-artifact@v4
         with:
-          name: cafe-preliminary-envelope
+          name: cafe-preliminary-architecture
           path: Cafe-de-Mazenod/output/
           if-no-files-found: error
           retention-days: 7
