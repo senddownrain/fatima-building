@@ -39,6 +39,7 @@ jobs:
           cp 01_Обмеры/room.json output/room.json
           printf '%s\n' 'PRELIMINARY ARCHITECTURE ONLY. Stair, wall thickness and opening positions are schematic. No furniture. Not for construction.' > output/STATUS.txt
       - name: Upload preliminary model and source parameters
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cafe-preliminary-architecture

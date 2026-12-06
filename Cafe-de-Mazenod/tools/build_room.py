@@ -126,8 +126,8 @@ def main():
     cam3=camera("03 From low room",(w*.7,1.0,1.65),(w*.38,T-1,2.5))
     cam4=camera("04 From high hall",(w*.72,T-1.0,1.65),(w*.5,1.5,1.5))
     s.camera=axon
-    s.render.engine="CYCLES"; s.cycles.device="CPU"; s.cycles.samples=12
-    s.cycles.use_denoising=True
+    s.render.engine="CYCLES"; s.cycles.device="CPU"; s.cycles.samples=24
+    s.cycles.use_denoising=False  # Ubuntu Blender lacks OpenImageDenoiser
     s.world=bpy.data.worlds.new("Preview sky")
     s.world.use_nodes=True
     s.world.node_tree.nodes["Background"].inputs[0].default_value=(.75,.78,.85,1)
