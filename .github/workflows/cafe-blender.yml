@@ -9,6 +9,7 @@ on:
       - 'Cafe-de-Mazenod/01_Обмеры/room.json'
       - 'Cafe-de-Mazenod/tools/build_room.py'
       - 'Cafe-de-Mazenod/02_Архитектура/envelope-preview.svg'
+      - 'Cafe-de-Mazenod/02_Архитектура/ASSUMPTIONS.md'
 permissions:
   contents: read
 concurrency:
@@ -17,14 +18,23 @@ concurrency:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: Cafe-de-Mazenod
     steps:
       - uses: actions/checkout@v4
+      - name: Preserve parameters and assumptions
+        run: |
+          mkdir -p output
+          cp 01_Обмеры/MEASUREMENTS.md output/MEASUREMENTS.md
+          cp 01_Обмеры/room.json output/room.json
+          cp 02_Архитектура/ASSUMPTIONS.md output/ASSUMPTIONS.md
+          printf '%s\n' 'ARCHITECTURE V3 — PRELIMINARY. No furniture. Not for construction.' > output/STATUS.txt
       - name: Validate dimensions
-        run: python3 tools/build_room.py --check
+        run: |
+          set -o pipefail
+          python3 tools/build_room.py --check | tee output/validation.txt
       - name: Install Blender
         run: |
           sudo apt-get update -qq
@@ -35,14 +45,13 @@ jobs:
           mkdir -p output
           blender --background --python-exit-code 1 --python tools/build_room.py -- --preview --render --output output/preview.blend
           test -s output/preview.blend
-          cp 01_Обмеры/MEASUREMENTS.md output/MEASUREMENTS.md
-          cp 01_Обмеры/room.json output/room.json
-          printf '%s\n' 'PRELIMINARY ARCHITECTURE ONLY. Stair, wall thickness and opening positions are schematic. No furniture. Not for construction.' > output/STATUS.txt
+          test -s output/preview.glb
+          for n in 01 02 03 04 05 06; do test -s "output/view-$n.png"; done
       - name: Upload preliminary model and source parameters
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cafe-preliminary-architecture
+          name: cafe-architecture-v3
           path: Cafe-de-Mazenod/output/
           if-no-files-found: error
           retention-days: 7
