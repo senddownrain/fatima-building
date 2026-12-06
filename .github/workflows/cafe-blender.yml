@@ -1,0 +1,48 @@
+name: Café de Mazenod — Blender preview
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cafe/stage-1-architecture
+    paths:
+      - '.github/workflows/cafe-blender.yml'
+      - 'Cafe-de-Mazenod/01_Обмеры/room.json'
+      - 'Cafe-de-Mazenod/tools/build_room.py'
+      - 'Cafe-de-Mazenod/02_Архитектура/envelope-preview.svg'
+permissions:
+  contents: read
+concurrency:
+  group: cafe-blender-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: Cafe-de-Mazenod
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate dimensions
+        run: python3 tools/build_room.py --check
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Generate preliminary Blender model
+        run: |
+          mkdir -p output
+          blender --background --python-exit-code 1 --python tools/build_room.py -- --preview --output output/preview.blend
+          test -s output/preview.blend
+          cp 02_Архитектура/envelope-preview.svg output/envelope-preview.svg
+          cp 01_Обмеры/MEASUREMENTS.md output/MEASUREMENTS.md
+          cp 01_Обмеры/room.json output/room.json
+          printf '%s\n' 'PRELIMINARY ENVELOPE ONLY. No stairs, wall openings or furniture. SVG is the original baseline sketch, not regenerated from room.json.' > output/STATUS.txt
+      - name: Upload preliminary model and source parameters
+        uses: actions/upload-artifact@v4
+        with:
+          name: cafe-preliminary-envelope
+          path: Cafe-de-Mazenod/output/
+          if-no-files-found: error
+          retention-days: 7
