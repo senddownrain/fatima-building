@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="920" viewBox="0 0 720 920">
+<rect width="720" height="920" fill="#faf8f3"/>
+<g font-family="Arial,sans-serif" fill="#243033">
+<text x="36" y="46" font-size="25" font-weight="bold">Café de Mazenod — Stage 1</text>
+<text x="36" y="74" font-size="15" fill="#a35429">УСЛОВНЫЙ КОНТУР • НЕ ОБМЕРНЫЙ ПЛАН</text>
+<rect x="150" y="122" width="299" height="312.5" fill="#e1e9e9" stroke="#667b80" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="150" y="434.5" width="299" height="437.5" fill="#f2e8d8" stroke="#93765b" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M150 434.5H449" stroke="#394a54" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="299.5" y="255" text-anchor="middle" font-size="19" font-weight="bold">Высокий холл</text>
+<text x="299.5" y="280" text-anchor="middle" font-size="14">высота неизвестна</text>
+<text x="299.5" y="304" text-anchor="middle" font-size="14">лестница не нанесена</text>
+<text x="299.5" y="630" text-anchor="middle" font-size="19" font-weight="bold">Низкий зал</text>
+<text x="299.5" y="657" text-anchor="middle" font-size="15">h = 2,90 м по схеме</text>
+<text x="299.5" y="683" text-anchor="middle" font-size="14">портал и выступы не нанесены</text>
+<path d="M150 105V116M449 105V116M150 109H449" stroke="#667b80" fill="none"/>
+<text x="299.5" y="101" text-anchor="middle" font-size="16">≈ 5,98 м</text>
+<path d="M465 122H480M465 434.5H480M474 122V434.5M465 872H480M474 434.5V872" stroke="#667b80" fill="none"/>
+<text x="490" y="280" font-size="16">≈ 6,25 м</text>
+<text x="490" y="650" font-size="16">8,75 м</text>
+<text x="455" y="425" font-size="12">граница</text><text x="455" y="440" font-size="12">перекрытия</text>
+<text x="36" y="902" font-size="13">Пунктир — условная оболочка. Двери и проходы не нанесены.</text>
+</g></svg>

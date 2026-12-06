@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "units": "mm",
+  "status": "preliminary",
+  "source": "Cafe_de_Mazenod_Project_v1.0.md, 2026-12-06, раздел 2.2; оригиналы ещё не сверены в репозитории",
+  "axes": {
+    "origin": "условный угол низкого зала у стены лестницы/портала",
+    "x": "от стены портала к противоположной стене",
+    "y": "от низкого торца к высокому холлу",
+    "z": "вверх от чистого пола"
+  },
+  "dimensions": {
+    "low_length": {
+      "mm": 8750,
+      "status": "sketch",
+      "note": "Рукописный обмер, не перепроверен"
+    },
+    "width": {
+      "mm": 5980,
+      "status": "estimate",
+      "note": "3500 + 2100 + 380; проверить чистый габарит и привязку"
+    },
+    "hall_length": {
+      "mm": 6250,
+      "status": "estimate",
+      "note": "2350 + предположительно 3900"
+    },
+    "low_height": {
+      "mm": 2900,
+      "status": "sketch",
+      "note": "Высота низкого потолка"
+    },
+    "hall_height": {
+      "mm": null,
+      "status": "unknown",
+      "note": "9 м на схеме неоднозначно; не использовать как высоту"
+    },
+    "long_stair_width": {
+      "mm": 1350,
+      "status": "sketch",
+      "note": "Длинный марш"
+    },
+    "short_stair_width": {
+      "mm": 1320,
+      "status": "sketch",
+      "note": "Короткий марш"
+    },
+    "church_door_width": {
+      "mm": 1500,
+      "status": "reported",
+      "note": "Вход из костёла напротив длинного марша; проверить чистый проём"
+    },
+    "entrance_wall_segment": {
+      "mm": 2350,
+      "status": "sketch",
+      "note": "Участок стены у входа; положение двери неизвестно"
+    },
+    "adjacent_wall_segment": {
+      "mm": 3900,
+      "status": "estimate",
+      "note": "Подпись неоднозначна"
+    },
+    "end_wall": {
+      "mm": 3500,
+      "status": "sketch",
+      "note": "Глухой торец низкого зала"
+    },
+    "corridor_opening": {
+      "mm": 2100,
+      "status": "sketch",
+      "note": "Проход рядом с торцом"
+    },
+    "portal_length": {
+      "mm": 5250,
+      "status": "sketch",
+      "note": "Существующий прямоугольный портал"
+    },
+    "beam_height": {
+      "mm": 220,
+      "status": "sketch",
+      "note": "Уточнить поверхности измерения"
+    },
+    "ceiling_edge_to_projection": {
+      "mm": 2100,
+      "status": "sketch",
+      "note": "Привязка на схеме; уточнить направление. Не считать вертикальным просветом"
+    },
+    "under_stair_headroom": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Измерить вертикально от чистого пола до нижней поверхности в местах мебели и прохода"
+    },
+    "projection_a": {
+      "mm": 365,
+      "status": "sketch",
+      "note": "Промежуточный выступ"
+    },
+    "projection_b": {
+      "mm": 670,
+      "status": "sketch",
+      "note": "Промежуточный выступ; направления уточнить"
+    },
+    "nearby_dimension": {
+      "mm": null,
+      "status": "unknown",
+      "note": "130 мм на схеме; назначение неизвестно"
+    },
+    "end_projection": {
+      "mm": 380,
+      "status": "sketch",
+      "note": "Второй размер (ориентир 610) и направление неизвестны"
+    },
+    "opposite_wall_offset": {
+      "mm": 140,
+      "status": "sketch",
+      "note": "У границы потолка; направление уточнить"
+    },
+    "portal_depth": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Глубина ниши"
+    },
+    "portal_height": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Высота портала"
+    },
+    "portal_start": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Привязка от торца"
+    },
+    "corridor_length": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Не использовать прежнюю оценку 5 м"
+    },
+    "wall_thickness": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Измерить по проёмам"
+    },
+    "church_door_offset": {
+      "mm": null,
+      "status": "unknown",
+      "note": "От угла высокой стены"
+    },
+    "church_door_height": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Высота чистого проёма"
+    },
+    "long_stair_run": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Длина проекции марша"
+    },
+    "short_stair_run": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Длина проекции марша"
+    },
+    "landing_length": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Площадка"
+    },
+    "landing_width": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Площадка"
+    },
+    "stair_rise_total": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Перепад отметок"
+    },
+    "window_width": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Арочное окно"
+    },
+    "window_height": {
+      "mm": null,
+      "status": "unknown",
+      "note": "Арочное окно"
+    },
+    "window_sill": {
+      "mm": null,
+      "status": "unknown",
+      "note": "От пола"
+    },
+    "window_offset": {
+      "mm": null,
+      "status": "unknown",
+      "note": "От угла стены"
+    }
+  },
+  "verified_geometry": {
+    "status": "missing",
+    "elements": [],
+    "cameras": []
+  }
+}
