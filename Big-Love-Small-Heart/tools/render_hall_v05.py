@@ -76,7 +76,11 @@ for x0,x1 in [(0,(W-WIN)/2),((W+WIN)/2,W)]:
     box('Window wall',(x0+x1)/2,L+.08,HH/2,x1-x0,.16,HH,wall)
 box('Window sill wall',W/2,L+.08,SILL/2,WIN,.16,SILL,wall)
 box('Window head wall',W/2,L+.08,(2.50+HH)/2,WIN,.16,HH-2.50,wall)
-box('Window glazing schematic',W/2,L+.04,(SILL+2.50)/2,WIN,.025,2.50-SILL,glass)
+windowmat=mat('Window daylight/night background schematic','708A99',.4)
+windowbs=windowmat.node_tree.nodes.get('Principled BSDF')
+windowbs.inputs['Emission Color'].default_value=(.24,.35,.46,1)
+windowbs.inputs['Emission Strength'].default_value=.22
+box('Window glazing schematic',W/2,L+.04,(SILL+2.50)/2,WIN,.025,2.50-SILL,windowmat)
 for x in [W/2-WIN/2+.03,W/2-WIN/6,W/2+WIN/6,W/2+WIN/2-.03]:box('Window mullion',x,L-.01,1.70,.055,.10,1.60,white)
 for z in [SILL,2.50]:box('Window frame',W/2,L-.01,z,WIN,.10,.055,white)
 # Doors: closed schematic leafs, glass panels and transom
@@ -339,9 +343,14 @@ s=bpy.context.scene
 s.render.engine='CYCLES';s.cycles.samples=32 if not a.preview else 10;s.cycles.use_denoising=False
 s.render.resolution_x=1320;s.render.resolution_y=880;s.render.resolution_percentage=48 if a.preview else 100
 s.view_settings.exposure=-.65
-s.world.color=(.075,.075,.075)
-try:s.view_settings.view_transform='AgX'
-except TypeError:pass
+s.world.use_nodes=True
+worldbg=s.world.node_tree.nodes.get('Background')
+worldbg.inputs['Color'].default_value=(.62,.67,.75,1)
+worldbg.inputs['Strength'].default_value=.12
+try:
+    s.view_settings.view_transform='AgX'
+    s.view_settings.look='AgX - Medium High Contrast'
+except (TypeError,ValueError):pass
 def camera(name,loc,target,lens=26):
     d=bpy.data.cameras.new(name);o=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler();d.lens=lens;d.clip_start=.05;return o
 cams={
@@ -360,13 +369,14 @@ else:
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'model.blend'))
 for n,mode in modes:
     s.camera=cams[n];day.data.energy=320 if mode=='day' else 4
-    s.world.color=(.075,.075,.075) if mode=='day' else (.012,.012,.012)
+    worldbg.inputs['Strength'].default_value=.12 if mode=='day' else .018
+    windowbs.inputs['Emission Strength'].default_value=.22 if mode=='day' else .015
     s.render.filepath=str(out/(n+'-'+mode+'.png'));bpy.ops.render.render(write_still=True)
 if a.variant=='A':
     # Dedicated furniture close-up in the actual room.
-    s.camera=camera('Furniture close-up',(2.42,.50,1.42),(1.05,1.04,.58),43)
+    s.camera=camera('Furniture close-up',(2.48,.46,1.42),(1.12,1.10,.58),43)
     s.render.filepath=str(out/'chair-table-detail.png');bpy.ops.render.render(write_still=True)
-    s.camera=camera('Chair reverse detail',(2.30,1.98,1.18),(1.12,1.78,.56),48)
+    s.camera=camera('Chair reverse detail',(2.45,2.43,1.20),(1.12,1.78,.53),45)
     s.render.filepath=str(out/'chair-rear-detail.png');bpy.ops.render.render(write_still=True)
     if a.preview:sys.exit(0)
     # Child activity scene: five modules temporarily removed; storage location not known.
@@ -385,6 +395,11 @@ if a.variant=='A':
         for o in group:o.matrix_world=new @ old.inverted() @ o.matrix_world
     bpy.context.view_layer.update()
     s.camera=camera('Children activity view',(4.75,2.65,1.70),(.35,5.75,1.32),25)
+    # Add a freestanding lightweight teaching surface clear of kitchen door.
+    box('Temporary teaching easel board',.65,3.55,1.45,.045,.58,.47,cream,.008)
+    box('Temporary easel base',.65,3.55,.65,.38,.48,.045,dark,.005)
     s.render.filepath=str(out/'child-activity.png');bpy.ops.render.render(write_still=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'child-activity.blend'))
+(out/'cameras.json').write_text(json.dumps({k:dict(location=list(o.location),rotation=list(o.rotation_euler),lens_mm=o.data.lens) for k,o in cams.items()},indent=2))
+(out/'materials.json').write_text(json.dumps({m.name:dict(diffuse=list(m.diffuse_color),roughness=m.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value) for m in bpy.data.materials if m.use_nodes and m.node_tree.nodes.get('Principled BSDF')},indent=2))
 (out/'parameters.json').write_text(json.dumps(dict(width=W,length=L,portal_start=P,portal_depth=D,low_height_assumed=H,high_height_assumed=HH,portal_clear_height_assumed=clear,kitchen_door_y_assumed=DOOR_Y,window_sill_assumed=SILL,nominal_seats=30 if a.variant!='N' else 0,verified_capacity=False,reference_photos_reviewed_visually=True,dimensions_verified=False,acoustic_wall_and_ceiling_gross_area_m2=round(acoustic_area,2),version='0.5',concept=a.variant,child_activity_seats=12 if a.variant=='A' else None),indent=2))
