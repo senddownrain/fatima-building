@@ -158,7 +158,7 @@ for y in [1.0,3.15,5.25]:
         lights.append(area('General warm white',(x,y,H-.085),(x,y,0),150,.55,(1,.91,.80)))
 day=area('Window daylight',(W/2,L-.18,1.85),(W/2,3.5,1.2),650,2.0,(.80,.90,1))
 s=bpy.context.scene
-s.render.engine='CYCLES';s.cycles.samples=20;s.cycles.use_denoising=True
+s.render.engine='CYCLES';s.cycles.samples=20;s.cycles.use_denoising=False
 s.render.resolution_x=1100;s.render.resolution_y=740;s.render.resolution_percentage=100
 s.world.color=(.20,.20,.20)
 try:s.view_settings.view_transform='AgX'
