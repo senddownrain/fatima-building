@@ -19,7 +19,7 @@ jobs:
       - name: Install CPU Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends blender fonts-dejavu-core python3-numpy
       - name: Quick A preview and chair detail
         run: |
           python3 -m py_compile Big-Love-Small-Heart/tools/render_hall_v05.py Big-Love-Small-Heart/tools/compare_v05.py
@@ -44,7 +44,7 @@ jobs:
       - name: Install CPU Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends blender fonts-dejavu-core python3-numpy
       - name: Render V0.5 A/B
         run: |
           blender -b --python-exit-code 1 --python Big-Love-Small-Heart/tools/render_hall_v05.py -- --variant ${{ matrix.variant }} --output "$PWD/hall-output"
