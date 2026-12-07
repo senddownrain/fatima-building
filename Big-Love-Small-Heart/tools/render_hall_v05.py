@@ -378,28 +378,28 @@ if a.variant=='A':
     s.render.filepath=str(out/'chair-table-detail.png');bpy.ops.render.render(write_still=True)
     s.camera=camera('Chair reverse detail',(2.45,2.43,1.20),(1.12,1.78,.53),45)
     s.render.filepath=str(out/'chair-rear-detail.png');bpy.ops.render.render(write_still=True)
-    if a.preview:sys.exit(0)
-    # Child activity scene: five modules temporarily removed; storage location not known.
-    from mathutils import Matrix
-    for group in table_assets[:5]:
-        for o in group:o.hide_render=True
-    for i,(group,old) in enumerate(chair_assets[:20]):
-        if i>=12:
+    if not a.preview:
+        # Child activity scene: five modules temporarily removed; storage location not known.
+        from mathutils import Matrix
+        for group in table_assets[:5]:
             for o in group:o.hide_render=True
-            continue
-        row=i//6;col=i%6
-        # Two spaced rows face family board, away from kitchen door sector.
-        x=1.65+row*.83;y=2.90+col*.54
-        heading=-math.pi/2
-        new=Matrix.Translation((x,y,0)) @ Matrix.Rotation(heading,4,'Z')
-        for o in group:o.matrix_world=new @ old.inverted() @ o.matrix_world
-    bpy.context.view_layer.update()
-    s.camera=camera('Children activity view',(4.75,2.65,1.70),(.35,5.75,1.32),25)
-    # Add a freestanding lightweight teaching surface clear of kitchen door.
-    box('Temporary teaching easel board',.65,3.55,1.45,.045,.58,.47,cream,.008)
-    box('Temporary easel base',.65,3.55,.65,.38,.48,.045,dark,.005)
-    s.render.filepath=str(out/'child-activity.png');bpy.ops.render.render(write_still=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(out/'child-activity.blend'))
+        for i,(group,old) in enumerate(chair_assets[:20]):
+            if i>=12:
+                for o in group:o.hide_render=True
+                continue
+            row=i//6;col=i%6
+            # Two spaced rows face family board, away from kitchen door sector.
+            x=1.65+row*.83;y=2.90+col*.54
+            heading=-math.pi/2
+            new=Matrix.Translation((x,y,0)) @ Matrix.Rotation(heading,4,'Z')
+            for o in group:o.matrix_world=new @ old.inverted() @ o.matrix_world
+        bpy.context.view_layer.update()
+        s.camera=camera('Children activity view',(4.75,2.65,1.70),(.35,5.75,1.32),25)
+        # Add a freestanding lightweight teaching surface clear of kitchen door.
+        box('Temporary teaching easel board',.65,3.55,1.45,.045,.58,.47,cream,.008)
+        box('Temporary easel base',.65,3.55,.65,.38,.48,.045,dark,.005)
+        s.render.filepath=str(out/'child-activity.png');bpy.ops.render.render(write_still=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(out/'child-activity.blend'))
 (out/'cameras.json').write_text(json.dumps({k:dict(location=list(o.location),rotation=list(o.rotation_euler),lens_mm=o.data.lens) for k,o in cams.items()},indent=2))
 (out/'materials.json').write_text(json.dumps({m.name:dict(diffuse=list(m.diffuse_color),roughness=m.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value) for m in bpy.data.materials if m.use_nodes and m.node_tree.nodes.get('Principled BSDF')},indent=2))
 (out/'parameters.json').write_text(json.dumps(dict(width=W,length=L,portal_start=P,portal_depth=D,low_height_assumed=H,high_height_assumed=HH,portal_clear_height_assumed=clear,kitchen_door_y_assumed=DOOR_Y,window_sill_assumed=SILL,nominal_seats=30 if a.variant!='N' else 0,verified_capacity=False,reference_photos_reviewed_visually=True,dimensions_verified=False,acoustic_wall_and_ceiling_gross_area_m2=round(acoustic_area,2),version='0.5',concept=a.variant,child_activity_seats=12 if a.variant=='A' else None),indent=2))
