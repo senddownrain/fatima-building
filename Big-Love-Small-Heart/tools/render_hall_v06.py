@@ -41,7 +41,7 @@ def mineral_texture(m,scale,dist):
     l.new(tex.outputs['Fac'],ramp.inputs[0]);l.new(ramp.outputs[0],bs.inputs['Base Color'])
     bump=n.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.25;bump.inputs['Distance'].default_value=dist
     l.new(tex.outputs['Fac'],bump.inputs['Height']);l.new(bump.outputs['Normal'],bs.inputs['Normal'])
-for m in [wall,white,stone,brick,brick2]:mineral_texture(m,32 if m in [stone,brick,brick2] else 55,.035 if m in [stone,brick,brick2] else .009)
+for m in [wall,white,stone,brick,brick2]:mineral_texture(m,32 if m in [stone,brick,brick2] else 55,.017 if m in [stone,brick,brick2] else .007)
 olive=mat('Washable muted olive smooth panel','8C967B',.46);sage=mat('Washable painted sage boards','A4B0A0',.50);smoothstone=mat('Smooth matte limestone impact tile','D3C9B9',.46);mineral_texture(smoothstone,55,.003)
 veneer=mat('Large sealed veneer panel','987D60',.48,wood=True);rail=mat('Muted warm grey impact cap','AAA496',.5);chalk=mat('Matte olive writing board','556A52',.65);paperblue=mat('Muted blue paper','A5BBC2');paperrose=mat('Muted rose paper','CBA5A0');paperochre=mat('Muted ochre paper','D6BA77')
 # World-position diagonal tile shader; grid does not alter floor height.
@@ -190,7 +190,7 @@ if a.variant!='N':
     # Integrated acoustic fields above protected dado, grouped into architectural bays.
     bays=[(.055,.25,1.98),(.055,2.23,3.83),(W-.055,.25,2.08),(.055,7.05,8.52),(W-.055,7.05,8.52)]
     if a.variant in ['A','C']:bays.append((W-.055,4.14,5.97))
-    else:bays.append((W-.055,3.30,3.40))
+    else:pass # B compensates with three ceiling absorbers
     acoustic_area=0
     for x,y0,y1 in bays:
         face=1 if x<1 else -1
@@ -413,7 +413,7 @@ cams={
 'C4':camera('C4 portal depth',(1.1,4.8,1.65),(3.05,6.50,1.82),26),
 'C5':camera('C5 high zone',(1.0,6.27,1.70),(3.05,8.60,1.35),25),
 'C6':camera('C6 workshop at entrance',(2.30,2.12,1.55),(.95,.06,1.42),28),
-'C7':camera('C7 wall material detail',(3.12,3.70,1.05),(W-.05,4.45,1.10),43)}
+'C7':camera('C7 W1 material detail',(2.30,2.50,1.18),(.05,2.10,1.10),42)}
 modes=[('C1','day'),('C2','day'),('C3','day'),('C7','day')]
 if a.variant=='A':modes += [('C1','evening'),('C4','day'),('C5','day'),('C6','day')]
 s.camera=cams['C1']
