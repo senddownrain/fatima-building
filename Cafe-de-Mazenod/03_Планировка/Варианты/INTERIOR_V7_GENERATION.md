@@ -1,0 +1,7 @@
+# Café de Mazenod — Next Iteration
+## Variant A refinement only
+Owner brief (condensed): retain Variant A, original bar, long portal banquette, shop under stair, library, oak soffit, acoustic wood wall, two entrances and youth zone by retractable screen. Do not restart or render B; revisit B only later with full-height partition and strong backbar.
+Focus on aesthetic and artistic maturity, coherent parish identity, warm French loft, stronger oak and black metal, softness, lighting, materials and furniture expression. Avoid sterile dining hall or unrelated styles.
+Dedicated full-height architectural shop divider study aligned with stair/soffit, open timber or timber/metal slats, optionally greenery. Preserve movement/visibility; not forced into main scenes. Optional reading privacy screen shielding the chair from the entrance. One convincing narrow wall-adjacent high table, oak/black steel, 2–4 high stools, by youth/creative side or secondary social point; dedicated view.
+History wall opposite portal: integrated parish photos, frames, acoustic oak, warm lighting, subtle narrative typography, not a school noticeboard. Refine shop/library modular furniture inspired by sacristy; keep display, books and reading. Youth seating mobile, not permanent in tall hall. Improve track lights, lanterns and evening atmosphere.
+Required views: overall A, portal/banquette, history wall, bar, shop/library, reading, high seating, youth, evening; local no divider/full-height divider/reading privacy. Prioritize beauty over new layouts.
