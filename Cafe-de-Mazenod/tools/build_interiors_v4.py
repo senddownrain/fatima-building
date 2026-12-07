@@ -454,7 +454,7 @@ def main():
     for light in base_lights:
         light.data.energy*=.80
         light.data.color=(1,.95,.88)
-    s.cycles.samples=24;s.cycles.use_denoising=True;s.cycles.device="CPU"
+    s.cycles.samples=24;s.cycles.use_denoising=False;s.cycles.device="CPU"
     s.render.resolution_x=1200;s.render.resolution_y=900;s.render.resolution_percentage=85
     out=args.output.resolve();out.parent.mkdir(parents=True,exist_ok=True)
     s.camera=entry
