@@ -1,4 +1,4 @@
-name: Café de Mazenod — three furnished variations
+name: Café de Mazenod — bar, portal and seating experiments
 on:
   workflow_dispatch:
   push:
@@ -17,7 +17,7 @@ jobs:
       matrix:
         variant: [A, B, C]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: Cafe-de-Mazenod
@@ -29,6 +29,7 @@ jobs:
           cp 01_Обмеры/room.json output/interior/
           cp 02_Архитектура/ASSUMPTIONS.md output/interior/
           cp 03_Планировка/Варианты/README.md output/interior/STAGE2.md
+          cp 03_Планировка/Варианты/EXPERIMENTS_V2.md output/interior/EXPERIMENTS_V2.md
           cp 03_Планировка/Варианты/${{ matrix.variant }}/README.md output/interior/LAYOUT.md
       - name: Install Blender
         run: |
@@ -43,12 +44,12 @@ jobs:
           blender -b /tmp/cafe-architecture.blend --python-exit-code 1 --python tools/build_interiors.py -- --variant ${{ matrix.variant }} --output output/interior/preview.blend
           test -s output/interior/preview.blend
           test -s output/interior/preview.glb
-          for n in 01 02 03 04 05 06; do test -s "output/interior/view-$n.png"; done
+          for n in 01 02 03 04 05 06 07 08; do test -s "output/interior/view-$n.png"; done
       - name: Upload available outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cafe-interior-${{ matrix.variant }}
+          name: cafe-interior-v2-${{ matrix.variant }}
           path: Cafe-de-Mazenod/output/interior/
           if-no-files-found: error
           retention-days: 7

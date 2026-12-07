@@ -6,7 +6,7 @@ import math
 import sys
 from pathlib import Path
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -81,23 +81,24 @@ def main():
     def framebox(name,cx,cy,z,dx,dy,dz,m):
         return cube(name,cx,cy,z,dx,dy,dz,m)
     # Cabinet on wall x=0, facing the hall (+x).
-    def cabinet(y,h=1.65):
-        x=.26;w=1.00;d=.48
+    def cabinet(y,h=2.04,w=1.18):
+        x=.26;d=.48
         cube("Cabinet back",.04,y,h/2,.055,w,h,oak)
         for side in (-1,1):
             cube("Cabinet side",x,y+side*(w/2-.025),h/2,d,.05,h,oak)
-        for z in (.08,.44,.84,1.22,h-.025):
+        for z in (.08,.44,.84,1.24,1.64,h-.025):
             cube("Cabinet shelf",x,y,z,d,w-.10,.045,oak)
         cube("Cabinet lower closed storage",.49,y,.25,.04,w-.10,.38,oak)
         for side in (-1,1):
-            yc=y+side*.225
-            for yy in (yc-.22,yc+.22):
+            leaf=(w-.10)/2
+            yc=y+side*leaf/2
+            for yy in (yc-leaf/2+.018,yc+leaf/2-.018):
                 cube("Glazed door vertical frame",.51,yy,(h+.46)/2,.035,.038,h-.46,edge)
             for zz in (.46,h-.025):
-                cube("Glazed door horizontal frame",.51,yc,zz,.035,.44,.045,edge)
-            cube("Lockable glass door",.51,yc,(h+.46)/2,.009,.40,h-.53,glass,0)
+                cube("Glazed door horizontal frame",.51,yc,zz,.035,leaf-.02,.045,edge)
+            cube("Lockable glass door",.51,yc,(h+.46)/2,.009,leaf-.065,h-.53,glass,0)
             cube("Cabinet handle",.548,yc-side*.055,.98,.045,.02,.095,brass)
-        for z in (.48,.88,1.26):
+        for z in (.48,.88,1.28,1.68):
             for i in range(5):
                 cube("Prayer book",.27,y-.32+i*.15,z+.075,.16,.105,.15,book if i%2 else blue,.003)
     # Counter with a recessed display tray, flush glass top; no raised glass box.
@@ -113,7 +114,7 @@ def main():
             part("Flush top long frame",sign*.29,0,.98,.04,1.18,.035,edge)
             part("Flush top short frame",0,sign*.57,.98,.54,.04,.035,edge)
             part("Display side frame",0,sign*.57,.87,.60,.04,.19,oak)
-        part("Flush horizontal glass",0,0,.98,.54,1.10,.018,glass,0)
+        part("Flush horizontal glass",0,0,.9885,.54,1.10,.018,glass,0)
         part("Customer side closed face",.295,0,.85,.025,1.10,.20,oak)
         part("Seller side exhibition drawer",-.295,0,.85,.025,1.10,.16,oak)
         for z in (.23,.49,.85):
@@ -122,18 +123,20 @@ def main():
             part("Rosary / medal display card",-.08+(i%2)*.17,-.37+(i//2)*.31,.815,.12,.19,.025,warm if i%2 else blue,.003)
             part("Devotional medal",-.08+(i%2)*.17,-.37+(i//2)*.31,.838,.035,.04,.012,brass,.003)
     group=shop
-    if v=="A":
-        cabinet(9.43);display(1.63,9.95)
-    elif v=="B":
-        cabinet(7.43,1.78);display(1.49,7.88)
-    else:
-        cabinet(9.42);display(1.32,10.43,math.pi/2)
+    cabinet(9.38,2.04,1.18)
+    display(1.78,9.82)
     # All variants have the same compact coffee function.
     group=coffee
-    def bar(x,y,length,face=1,turn=False):
+    def bar(x,y,length,face=1,turn=False,angle=0):
+        before={o.name for o in group.objects}
         cube("Coffee base - closed storage",x,y,.47,.68,length,.90,oak)
         cube("Coffee counter washable top",x,y,.96,.76,length+.06,.055,work)
         cube("Coffee counter kickplate",x,y,.065,.64,length,.10,edge)
+        for i in range(math.floor(length/.115)):
+            yy=y-length/2+.065+i*.115
+            cube("Coffee front washable oak slat",x-face*.351,yy,.48,.025,.073,.77,oak,.004)
+        cube("Coffee guest ledge",x-face*.24,y,1.07,.26,length+.05,.045,work,.022)
+        cube("Guest ledge fascia",x-face*.355,y,1.015,.035,length-.04,.075,edge)
         for i in range(3):
             yy=y+length*(i-1)/3
             cube("Coffee cupboard door",x+face*.35,yy,.48,.025,length/3-.03,.73,oak)
@@ -148,12 +151,32 @@ def main():
         rod("Faucet",(x-face*.17,y+.55,1.0),(x-face*.17,y+.55,1.23),.018,brass)
         rod("Faucet spout",(x-face*.17,y+.55,1.23),(x,y+.55,1.23),.018,brass)
         if turn:
-            cube("Short coffee return",x+face*.51,y+length/2-.33,.47,.45,.66,.90,oak)
-            cube("Short return top",x+face*.51,y+length/2-.33,.96,.45,.72,.055,work)
-    # counter pulled off wall for a working aisle, customer side opens toward centre
-    if v=="A":bar(1.05,4.35,2.1,1)
-    elif v=="B":bar(4.62,3.8,2.1,-1)
-    else:bar(1.05,2.62,1.95,1,True)
+            cube("Short coffee return",x+face*.61,y+length/2-.33,.47,.58,.66,.90,oak)
+            cube("Short return top",x+face*.61,y+length/2-.33,.96,.62,.72,.055,work)
+        if angle:
+            bpy.context.view_layer.update()
+            transform=Matrix.Translation((x,y,0)) @ Matrix.Rotation(angle,4,"Z") @ Matrix.Translation((-x,-y,0))
+            for ob in group.objects:
+                if ob.name not in before: ob.matrix_world=transform @ ob.matrix_world
+    def backbar(x,y,length,face):
+        cube("Fixed backbar storage",x,y,.46,.53,length,.86,oak)
+        cube("Backbar washable worktop",x,y,.925,.59,length+.04,.05,work)
+        for z in (1.43,1.82):
+            cube("Backbar wall shelf",x,y,z,.30,length,.045,oak)
+            for i in range(8):
+                yy=y-length/2+.16+i*(length-.32)/7
+                cyl("Cup",x+face*.04,yy,z+.067,.045,.085,warm)
+        for yy in (y-length/2+.04,y+length/2-.04):
+            cube("Backbar graphite frame",x-face*.13,yy,1.40,.035,.035,1.03,edge)
+    # A: fixed portal backbar and parallel serving counter.
+    # B: short wall-attached peninsula.
+    # C: opposite-wall L-counter; portal is a seating niche.
+    if v=="A":
+        backbar(.00,4.35,2.75,1);bar(1.48,4.35,2.70,-1)
+    elif v=="B":
+        backbar(.00,4.65,1.85,1);bar(1.35,3.55,2.70,1,False,-math.pi/2)
+    else:
+        backbar(5.43,4.25,2.60,-1);bar(3.92,4.25,2.45,1,True)
     # Movable round/square tables and wipe-clean bentwood-inspired chairs.
     group=seating
     def chair(x,y,angle):
@@ -171,32 +194,88 @@ def main():
         cyl("Cafe pedestal",x,y,.38,.045,.70,edge)
         cyl("Cafe base",x,y,.035,.24,.055,edge)
         chair(x,y-.62,math.pi);chair(x,y+.62,0)
-    def bench(x,y,length):
-        cube("Cleanable wall bench plinth",x,y,.23,.48,length,.43,oak)
-        cube("Bench wipe-clean seat",x,y,.46,.53,length,.08,seat,.025)
-        cube("Bench washable back",x+.23,y,.73,.08,length,.47,seat,.025)
+    def bench(x,y,length,face=-1):
+        cube("Cleanable sofa plinth",x,y,.20,.63,length,.36,oak)
+        cube("Sofa wipe-clean cushion",x,y,.43,.67,length-.07,.14,seat,.045)
+        cube("Sofa washable upholstered back",x-face*.29,y,.77,.13,length,.65,seat,.045)
+        for yy in (y-length/2+.09,y+length/2-.09):
+            cube("Sofa rounded arm",x,yy,.63,.61,.15,.25,seat,.045)
+    def sofa_table(x,y,face):
+        cyl("Sofa cafe tabletop",x,y,.75,.34,.045,oak)
+        cyl("Sofa cafe pedestal",x,y,.38,.045,.70,edge)
+        cyl("Sofa cafe base",x,y,.035,.24,.055,edge)
+        chair(x+face*.61,y,-face*math.pi/2)
+    def stool(x,y):
+        cyl("High stool wipe-clean seat",x,y,.76,.19,.055,seat)
+        for dx in (-.135,.135):
+            for dy in (-.135,.135):
+                rod("High stool leg",(x+dx,y+dy,.74),(x+dx*1.25,y+dy*1.25,.025),.018,edge)
+        for sign in (-1,1):
+            rod("Stool footrest",(x-.17,y+sign*.17,.26),(x+.17,y+sign*.17,.26),.018,edge)
+            rod("Stool footrest",(x+sign*.17,y-.17,.26),(x+sign*.17,y+.17,.26),.018,edge)
+    def high_table(x,y,stools=True):
+        cyl("Standing height bistro table",x,y,1.06,.34,.052,work)
+        cyl("High table pedestal",x,y,.54,.055,1.00,edge)
+        cyl("High table weighted base",x,y,.035,.29,.06,edge)
+        if stools:
+            stool(x,y-.60);stool(x,y+.60)
     if v=="A":
-        for x,y in [(2.05,1.5),(4.1,2.05),(2.65,7.1),(4.18,5.25),(4.35,8.05)]:
+        bench(5.33,4.75,3.05)
+        for y in (4.02,5.48):sofa_table(4.39,y,-1)
+        for x,y in [(1.48,1.35),(3.36,1.65),(1.40,7.25)]:
             table(x,y)
-        bench(5.43,5.25,2.35)
+        high_table(4.45,7.65)
+        high_table(3.55,11.02,False)
     elif v=="B":
-        for x,y in [(1.35,1.65),(3.25,1.8),(1.6,4.85),(3.45,5.65),(4.58,8.15)]:
+        bench(5.33,5.22,2.75)
+        for y in (4.58,5.86):sofa_table(4.39,y,-1)
+        for x,y in [(1.43,1.35),(3.40,1.5),(1.52,7.00)]:
             table(x,y,"square")
+        high_table(4.39,7.85)
+        high_table(3.60,11.02,False)
     else:
-        for x,y in [(4.25,1.6),(4.28,4.0),(4.4,6.65),(1.62,5.05),(1.55,7.25)]:
+        bench(.36,4.38,3.0,1)
+        for y in (3.66,5.10):sofa_table(1.35,y,1)
+        for x,y in [(1.45,1.30),(3.22,1.50),(1.44,7.35)]:
             table(x,y)
-        bench(5.43,4.5,2.8)
+        high_table(4.42,7.75)
+        high_table(3.58,11.02,False)
     # French details and parish identity, no invented portrait.
     group=decor
-    cube("Framed parish identity panel",-.34,4.7,1.95,.065,1.75,.74,edge)
-    cube("Cream parish panel",-.30,4.7,1.95,.018,1.65,.64,warm)
-    label("Cafe sign","Café de Mazenod",-.285,4.7,2.04,.126,edge,math.pi/2)
-    label("Cafe subtitle","Café paroissial",-.285,4.7,1.84,.082,edge,math.pi/2)
-    cube("Saint image location - schematic frame",-.33,2.55,1.90,.06,.64,.82,oak)
-    cube("Saint image placeholder",-.29,2.55,1.90,.015,.55,.72,warm)
-    cube("Cross vertical",-.272,2.55,2.01,.018,.035,.31,brass)
-    cube("Cross horizontal",-.272,2.55,2.075,.018,.18,.035,brass)
-    label("Saint placeholder label","St Eugène",-.268,2.55,1.68,.065,edge,math.pi/2)
+    # Reversible finish, not a change to the measured V3 architecture.
+    brick=mat("Warm mineral brick accent",(.34,.17,.10),.88)
+    nt=brick.node_tree; nodes=nt.nodes; links=nt.links
+    tex=nodes.new("ShaderNodeTexBrick")
+    tex.inputs["Color1"].default_value=(.35,.17,.10,1)
+    tex.inputs["Color2"].default_value=(.22,.095,.055,1)
+    tex.inputs["Mortar"].default_value=(.33,.29,.24,1)
+    tex.inputs["Scale"].default_value=1
+    tex.inputs["Brick Width"].default_value=.24
+    tex.inputs["Row Height"].default_value=.07
+    tex.inputs["Mortar Size"].default_value=.005
+    geo=nodes.new("ShaderNodeNewGeometry")
+    sep=nodes.new("ShaderNodeSeparateXYZ");join=nodes.new("ShaderNodeCombineXYZ")
+    links.new(geo.outputs["Position"],sep.inputs[0]);links.new(sep.outputs["Y"],join.inputs["X"]);links.new(sep.outputs["Z"],join.inputs["Y"])
+    links.new(join.outputs[0],tex.inputs["Vector"]);links.new(tex.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
+    bump=nodes.new("ShaderNodeBump");bump.inputs["Strength"].default_value=.22;bump.inputs["Distance"].default_value=.018
+    links.new(tex.outputs["Fac"],bump.inputs["Height"]);links.new(bump.outputs["Normal"],nodes.get("Principled BSDF").inputs["Normal"])
+    cube("Reversible portal brick finish panel",-.365,4.025,1.36,.018,5.20,2.66,brick,0)
+    sy=4.35 if v=="A" else (5.0 if v=="B" else 4.38)
+    cube("Framed parish identity panel",-.31,sy,2.34,.065,1.95,.43,edge)
+    cube("Cream parish panel",-.27,sy,2.34,.018,1.85,.34,warm)
+    label("Cafe sign","Café de Mazenod",-.255,sy,2.34,.135,edge,math.pi/2)
+    fy=2.10 if v!="B" else 2.05
+    cube("Saint image location - schematic frame",-.33,fy,1.75,.06,.65,.82,oak)
+    cube("Saint image placeholder",-.29,fy,1.75,.015,.55,.72,warm)
+    cube("Cross vertical",-.272,fy,1.86,.018,.035,.31,brass)
+    cube("Cross horizontal",-.272,fy,1.925,.018,.18,.035,brass)
+    label("Saint placeholder label","St Eugène",-.268,fy,1.53,.065,edge,math.pi/2)
+    nt=oak.node_tree; nodes=nt.nodes; links=nt.links
+    noise=nodes.new("ShaderNodeTexNoise");noise.inputs["Scale"].default_value=4;noise.inputs["Detail"].default_value=2
+    coord=nodes.new("ShaderNodeTexCoord");scale=nodes.new("ShaderNodeVectorMath");scale.operation="MULTIPLY";scale.inputs[1].default_value=(18,2,2)
+    links.new(coord.outputs["Object"],scale.inputs[0]);links.new(scale.outputs[0],noise.inputs["Vector"])
+    ramp=nodes.new("ShaderNodeValToRGB");ramp.color_ramp.elements[0].color=(.19,.085,.033,1);ramp.color_ramp.elements[1].color=(.43,.245,.11,1)
+    links.new(noise.outputs["Fac"],ramp.inputs[0]);links.new(ramp.outputs[0],nodes.get("Principled BSDF").inputs["Base Color"])
     # Suspended fixtures and warm light under the actual low ceiling.
     for x,y in [(2.0,2.0),(4.0,2.0),(2.0,5.3),(4.0,5.3),(2.8,7.7)]:
         rod("Pendant cord",(x,y,2.89),(x,y,2.43),.008,edge)
@@ -205,10 +284,20 @@ def main():
         cyl("Warm diffuser",x,y,2.263,.155,.018,warm)
         l=bpy.data.lights.new("Warm pendant","POINT");l.energy=35;l.color=(1,.82,.63);l.shadow_soft_size=.12
         o=bpy.data.objects.new("Warm pendant light",l);group.objects.link(o);o.location=(x,y,2.22)
+    def extra_camera(name,location,target):
+        c=bpy.data.cameras.new(name);c.lens=21
+        ob=bpy.data.objects.new(name,c);bpy.data.collections["Cameras"].objects.link(ob)
+        ob.location=location;ob.rotation_euler=(Vector(target)-ob.location).to_track_quat("-Z","Y").to_euler()
+        return ob
+    cameras.extend([extra_camera("07 Portal and coffee", (4.78,7.8,1.66),(.45,3.65,1.45)),extra_camera("08 Seating and opposite wall",(1.0,7.85,1.62),(4.35,3.45,1.35))])
     s["stage2_variant"]=v
     s["stage2_status"]="Furniture locations and dimensions schematic; not for procurement."
-    s.view_settings.exposure=-.65
-    s.cycles.samples=20;s.cycles.use_denoising=False;s.cycles.device="CPU"
+    s.view_settings.exposure=-.9
+    for light in bpy.data.collections["Lights"].objects:
+        if light.type=="LIGHT":
+            light.data.energy*=.82
+            light.data.color=(1,.92,.82)
+    s.cycles.samples=16;s.cycles.use_denoising=False;s.cycles.device="CPU"
     s.render.resolution_x=1000;s.render.resolution_y=1000;s.render.resolution_percentage=85
     out=args.output.resolve();out.parent.mkdir(parents=True,exist_ok=True)
     s.camera=cameras[2]
@@ -217,7 +306,7 @@ def main():
     try:
         bpy.ops.export_scene.gltf(filepath=str(out.with_suffix(".glb")),export_format="GLB",export_cameras=False,export_lights=False,export_apply=True)
     except Exception as exc:errors.append("GLB: "+str(exc))
-    # same cutaway logic and six cameras as V3
+    # Same six V3 views plus two identical cafe detail cameras.
     cut_names=("Low right","Low end","Corridor right","Hall right before door","Hall right after door","Door lintel","Door jamb","Door header","Door leaf","ASSUMED opposite wall")
     for i,cam in enumerate(cameras):
         for o in bpy.data.collections["Ceilings"].objects:o.hide_render=i<2
