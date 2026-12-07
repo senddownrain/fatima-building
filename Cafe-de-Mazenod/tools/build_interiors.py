@@ -1,0 +1,232 @@
+"""Stage 2: three sketch layouts of one parish cafe, over the V3 .blend.
+Not for construction, procurement or fire-safety assessment.
+"""
+import argparse
+import math
+import sys
+from pathlib import Path
+import bpy
+from mathutils import Vector
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variant",choices=("A","B","C"),required=True)
+    parser.add_argument("--output",type=Path,required=True)
+    args=parser.parse_args(sys.argv[sys.argv.index("--")+1:])
+    s=bpy.context.scene
+    v=args.variant
+    assert bpy.data.collections.get("Ceilings") and bpy.data.collections.get("Stair")
+    cameras=sorted(bpy.data.collections["Cameras"].objects,key=lambda o:o.name)
+    assert len(cameras)==6
+    interior=bpy.data.collections.get("Furniture")
+    assert interior is not None
+    def collection(name):
+        c=bpy.data.collections.new(name);interior.children.link(c);return c
+    shop=collection("Mini shop - one cabinet and one display counter")
+    coffee=collection("Coffee and service")
+    seating=collection("Movable seating")
+    decor=collection("Decor and light")
+    group=seating
+    def move(ob):
+        if ob.name not in group.objects:group.objects.link(ob)
+        for c in list(ob.users_collection):
+            if c!=group:c.objects.unlink(ob)
+        return ob
+    def mat(name,color,rough=.52,metal=0):
+        m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+        p=m.node_tree.nodes.get("Principled BSDF")
+        p.inputs["Base Color"].default_value=(*color,1)
+        p.inputs["Roughness"].default_value=rough
+        p.inputs["Metallic"].default_value=metal
+        return m
+    oak=mat("Oak look - sealed HPL",(.36,.19,.085))
+    edge=mat("Rounded graphite steel",(.045,.048,.045),.45,.65)
+    work=mat("Washable stone-look compact laminate",(.25,.23,.20))
+    seat=mat("Washable molded seat",{"A":(.24,.27,.15),"B":(.27,.16,.10),"C":(.18,.24,.25)}[v])
+    warm=mat("Cream washable finish",(.78,.70,.57))
+    brass=mat("Brushed brass",(.55,.32,.10),.35,.72)
+    book=mat("Books and devotional cards",(.32,.08,.04))
+    blue=mat("Devotional cards blue",(.09,.17,.28))
+    glass=mat("Clear safety glazing - schematic",(.88,.96,.98),.10)
+    p=glass.node_tree.nodes.get("Principled BSDF")
+    p.inputs["Transmission Weight"].default_value=1
+    def cube(name,x,y,z,dx,dy,dz,m,bevel=.012):
+        assert min(dx,dy,dz)>0
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,z))
+        ob=bpy.context.object;ob.name=name;ob.dimensions=(dx,dy,dz)
+        bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        ob.data.materials.append(m);move(ob)
+        if bevel:
+            b=ob.modifiers.new("Rounded cleanable edge","BEVEL")
+            b.width=min(bevel,min(dx,dy,dz)*.24);b.segments=2
+            n=ob.modifiers.new("Weighted normals","WEIGHTED_NORMAL")
+        return ob
+    def cyl(name,x,y,z,r,h,m):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=r,depth=h,location=(x,y,z))
+        ob=bpy.context.object;ob.name=name;ob.data.materials.append(m);move(ob)
+        return ob
+    def rod(name,a,b,r,m):
+        d=Vector(b)-Vector(a)
+        if d.length<1e-6:return
+        ob=cyl(name,*((Vector(a)+Vector(b))/2),r,d.length,m)
+        ob.rotation_euler=d.to_track_quat("Z","Y").to_euler()
+        return ob
+    def label(name,body,x,y,z,size,m,angle=0):
+        bpy.ops.object.text_add(location=(x,y,z),rotation=(math.pi/2,0,angle))
+        ob=bpy.context.object;ob.name=name;ob.data.body=body;ob.data.align_x="CENTER"
+        ob.data.align_y="CENTER";ob.data.size=size;ob.data.extrude=.0007
+        ob.data.materials.append(m)
+        bpy.ops.object.convert(target="MESH")
+        move(bpy.context.object)
+    def framebox(name,cx,cy,z,dx,dy,dz,m):
+        return cube(name,cx,cy,z,dx,dy,dz,m)
+    # Cabinet on wall x=0, facing the hall (+x).
+    def cabinet(y,h=1.65):
+        x=.26;w=1.00;d=.48
+        cube("Cabinet back",.04,y,h/2,.055,w,h,oak)
+        for side in (-1,1):
+            cube("Cabinet side",x,y+side*(w/2-.025),h/2,d,.05,h,oak)
+        for z in (.08,.44,.84,1.22,h-.025):
+            cube("Cabinet shelf",x,y,z,d,w-.10,.045,oak)
+        cube("Cabinet lower closed storage",.49,y,.25,.04,w-.10,.38,oak)
+        for side in (-1,1):
+            yc=y+side*.225
+            for yy in (yc-.22,yc+.22):
+                cube("Glazed door vertical frame",.51,yy,(h+.46)/2,.035,.038,h-.46,edge)
+            for zz in (.46,h-.025):
+                cube("Glazed door horizontal frame",.51,yc,zz,.035,.44,.045,edge)
+            cube("Lockable glass door",.51,yc,(h+.46)/2,.009,.40,h-.53,glass,0)
+            cube("Cabinet handle",.548,yc-side*.055,.98,.045,.02,.095,brass)
+        for z in (.48,.88,1.26):
+            for i in range(5):
+                cube("Prayer book",.27,y-.32+i*.15,z+.075,.16,.105,.15,book if i%2 else blue,.003)
+    # Counter with a recessed display tray, flush glass top; no raised glass box.
+    def display(cx,cy,angle=0):
+        def part(name,x,y,z,dx,dy,dz,m,bevel=.008):
+            ob=cube(name,cx+x*math.cos(angle)-y*math.sin(angle),cy+x*math.sin(angle)+y*math.cos(angle),z,dx,dy,dz,m,bevel)
+            ob.rotation_euler.z=angle
+            return ob
+        # 0.62 x 1.18, seller-side drawer fronts local -x
+        part("Display base storage",0,0,.37,.57,1.13,.66,oak)
+        part("Display tray bottom",0,0,.78,.56,1.12,.035,oak)
+        for sign in (-1,1):
+            part("Flush top long frame",sign*.29,0,.98,.04,1.18,.035,edge)
+            part("Flush top short frame",0,sign*.57,.98,.54,.04,.035,edge)
+            part("Display side frame",0,sign*.57,.87,.60,.04,.19,oak)
+        part("Flush horizontal glass",0,0,.98,.54,1.10,.018,glass,0)
+        part("Customer side closed face",.295,0,.85,.025,1.10,.20,oak)
+        part("Seller side exhibition drawer",-.295,0,.85,.025,1.10,.16,oak)
+        for z in (.23,.49,.85):
+            part("Drawer pull - seller side",-.325,0,z,.045,.20,.025,brass)
+        for i in range(6):
+            part("Rosary / medal display card",-.08+(i%2)*.17,-.37+(i//2)*.31,.815,.12,.19,.025,warm if i%2 else blue,.003)
+            part("Devotional medal",-.08+(i%2)*.17,-.37+(i//2)*.31,.838,.035,.04,.012,brass,.003)
+    group=shop
+    if v=="A":
+        cabinet(9.43);display(1.63,9.95)
+    elif v=="B":
+        cabinet(7.43,1.78);display(1.49,7.88)
+    else:
+        cabinet(9.42);display(1.32,10.43,math.pi/2)
+    # All variants have the same compact coffee function.
+    group=coffee
+    def bar(x,y,length,face=1,turn=False):
+        cube("Coffee base - closed storage",x,y,.47,.68,length,.90,oak)
+        cube("Coffee counter washable top",x,y,.96,.76,length+.06,.055,work)
+        cube("Coffee counter kickplate",x,y,.065,.64,length,.10,edge)
+        for i in range(3):
+            yy=y+length*(i-1)/3
+            cube("Coffee cupboard door",x+face*.35,yy,.48,.025,length/3-.03,.73,oak)
+            cube("Cupboard handle",x+face*.373,yy,.76,.035,.14,.026,edge)
+        cube("Espresso machine",x,y-.35,1.19,.40,.48,.41,edge)
+        cube("Espresso stainless front",x+face*.21,y-.35,1.20,.025,.40,.33,work)
+        for yy in (y-.46,y-.24):
+            cyl("Espresso group",x+face*.24,yy,1.12,.049,.07,brass)
+        cube("Grinder",x,y+.05,1.15,.22,.20,.32,edge)
+        cyl("Grinder hopper",x,y+.05,1.36,.095,.15,glass)
+        cube("Inset sink",x,y+.55,.997,.40,.36,.027,edge)
+        rod("Faucet",(x-face*.17,y+.55,1.0),(x-face*.17,y+.55,1.23),.018,brass)
+        rod("Faucet spout",(x-face*.17,y+.55,1.23),(x,y+.55,1.23),.018,brass)
+        if turn:
+            cube("Short coffee return",x+face*.51,y+length/2-.33,.47,.45,.66,.90,oak)
+            cube("Short return top",x+face*.51,y+length/2-.33,.96,.45,.72,.055,work)
+    # counter pulled off wall for a working aisle, customer side opens toward centre
+    if v=="A":bar(1.05,4.35,2.1,1)
+    elif v=="B":bar(4.62,3.8,2.1,-1)
+    else:bar(1.05,2.62,1.95,1,True)
+    # Movable round/square tables and wipe-clean bentwood-inspired chairs.
+    group=seating
+    def chair(x,y,angle):
+        def pos(a,b,z):
+            return (x+a*math.cos(angle)-b*math.sin(angle),y+a*math.sin(angle)+b*math.cos(angle),z)
+        ob=cube("Chair molded washable seat",x,y,.46,.39,.39,.045,seat,.035);ob.rotation_euler.z=angle
+        for a in (-.15,.15):
+            for b in (-.15,.15):
+                rod("Chair leg",pos(a,b,.44),pos(a*1.14,b*1.14,.02),.018,edge)
+            rod("Chair back upright",pos(a,.15,.42),pos(a,.18,.83),.018,edge)
+        ob=cube("Chair curved-style back",*pos(0,.18,.77),.36,.045,.15,oak,.025);ob.rotation_euler.z=angle
+    def table(x,y,style="round",two=True):
+        if style=="round":cyl("Round cafe tabletop",x,y,.75,.36,.045,oak)
+        else:cube("Square cafe tabletop",x,y,.75,.70,.70,.045,oak,.035)
+        cyl("Cafe pedestal",x,y,.38,.045,.70,edge)
+        cyl("Cafe base",x,y,.035,.24,.055,edge)
+        chair(x,y-.62,math.pi);chair(x,y+.62,0)
+    def bench(x,y,length):
+        cube("Cleanable wall bench plinth",x,y,.23,.48,length,.43,oak)
+        cube("Bench wipe-clean seat",x,y,.46,.53,length,.08,seat,.025)
+        cube("Bench washable back",x+.23,y,.73,.08,length,.47,seat,.025)
+    if v=="A":
+        for x,y in [(2.05,1.5),(4.1,2.05),(2.65,7.1),(4.18,5.25),(4.35,8.05)]:
+            table(x,y)
+        bench(5.43,5.25,2.35)
+    elif v=="B":
+        for x,y in [(1.35,1.65),(3.25,1.8),(1.6,4.85),(3.45,5.65),(4.58,8.15)]:
+            table(x,y,"square")
+    else:
+        for x,y in [(4.25,1.6),(4.28,4.0),(4.4,6.65),(1.62,5.05),(1.55,7.25)]:
+            table(x,y)
+        bench(5.43,4.5,2.8)
+    # French details and parish identity, no invented portrait.
+    group=decor
+    cube("Framed parish identity panel",-.34,4.7,1.95,.065,1.75,.74,edge)
+    cube("Cream parish panel",-.30,4.7,1.95,.018,1.65,.64,warm)
+    label("Cafe sign","Café de Mazenod",-.285,4.7,2.04,.126,edge,math.pi/2)
+    label("Cafe subtitle","Café paroissial",-.285,4.7,1.84,.082,edge,math.pi/2)
+    cube("Saint image location - schematic frame",-.33,2.55,1.90,.06,.64,.82,oak)
+    cube("Saint image placeholder",-.29,2.55,1.90,.015,.55,.72,warm)
+    cube("Cross vertical",-.272,2.55,2.01,.018,.035,.31,brass)
+    cube("Cross horizontal",-.272,2.55,2.075,.018,.18,.035,brass)
+    label("Saint placeholder label","St Eugène",-.268,2.55,1.68,.065,edge,math.pi/2)
+    # Suspended fixtures and warm light under the actual low ceiling.
+    for x,y in [(2.0,2.0),(4.0,2.0),(2.0,5.3),(4.0,5.3),(2.8,7.7)]:
+        rod("Pendant cord",(x,y,2.89),(x,y,2.43),.008,edge)
+        bpy.ops.mesh.primitive_cone_add(vertices=32,radius1=.19,radius2=.075,depth=.17,location=(x,y,2.35))
+        ob=bpy.context.object;ob.name="Graphite pendant shade";ob.data.materials.append(edge);move(ob)
+        cyl("Warm diffuser",x,y,2.263,.155,.018,warm)
+        l=bpy.data.lights.new("Warm pendant","POINT");l.energy=35;l.color=(1,.82,.63);l.shadow_soft_size=.12
+        o=bpy.data.objects.new("Warm pendant light",l);group.objects.link(o);o.location=(x,y,2.22)
+    s["stage2_variant"]=v
+    s["stage2_status"]="Furniture locations and dimensions schematic; not for procurement."
+    s.view_settings.exposure=-.65
+    s.cycles.samples=20;s.cycles.use_denoising=False;s.cycles.device="CPU"
+    s.render.resolution_x=1000;s.render.resolution_y=1000;s.render.resolution_percentage=85
+    out=args.output.resolve();out.parent.mkdir(parents=True,exist_ok=True)
+    s.camera=cameras[2]
+    bpy.ops.wm.save_as_mainfile(filepath=str(out))
+    errors=[]
+    try:
+        bpy.ops.export_scene.gltf(filepath=str(out.with_suffix(".glb")),export_format="GLB",export_cameras=False,export_lights=False,export_apply=True)
+    except Exception as exc:errors.append("GLB: "+str(exc))
+    # same cutaway logic and six cameras as V3
+    cut_names=("Low right","Low end","Corridor right","Hall right before door","Hall right after door","Door lintel","Door jamb","Door header","Door leaf","ASSUMED opposite wall")
+    for i,cam in enumerate(cameras):
+        for o in bpy.data.collections["Ceilings"].objects:o.hide_render=i<2
+        for o in bpy.data.collections["Upper wall"].objects:o.hide_render=i==0
+        for o in s.objects:
+            if o.name.startswith(cut_names):o.hide_render=i==1
+        s.camera=cam;s.render.filepath=str(out.parent/f"view-{i+1:02d}.png")
+        try:bpy.ops.render.render(write_still=True)
+        except Exception as exc:errors.append(f"view-{i+1:02d}: {exc}")
+    if errors:raise RuntimeError("; ".join(errors))
+
+if __name__=="__main__":main()
