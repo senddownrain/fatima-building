@@ -24,3 +24,6 @@
 
 ## Текущая итерация
 Первый раунд сохранён в Git. Для актуальных вариантов см. [Interior V2](EXPERIMENTS_V2.md).
+
+## Interior V3 — актуальный раунд
+См. [EXPERIMENTS_V3.md](EXPERIMENTS_V3.md). Interior V2 остаётся историей.

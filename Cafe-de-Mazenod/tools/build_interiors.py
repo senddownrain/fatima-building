@@ -26,6 +26,8 @@ def main():
     coffee=collection("Coffee and service")
     seating=collection("Movable seating")
     decor=collection("Decor and light")
+    zoning=collection("Open loft divider")
+    cinema=collection("Retractable projection screen and projector")
     group=seating
     def move(ob):
         if ob.name not in group.objects:group.objects.link(ob)
@@ -42,7 +44,13 @@ def main():
     oak=mat("Oak look - sealed HPL",(.36,.19,.085))
     edge=mat("Rounded graphite steel",(.045,.048,.045),.45,.65)
     work=mat("Washable stone-look compact laminate",(.25,.23,.20))
-    seat=mat("Washable molded seat",{"A":(.24,.27,.15),"B":(.27,.16,.10),"C":(.18,.24,.25)}[v])
+    seat=mat("Wipe-clean contract upholstery",{"A":(.20,.25,.135),"B":(.31,.16,.085),"C":(.21,.25,.19)}[v],.62)
+    sage=mat("Washable Provence sage wall protection",(.30,.36,.25),.65)
+    panel=mat("Washable warm greige wall protection",(.52,.43,.32),.62)
+    amber=mat("Amber lantern diffuser",(.92,.56,.19),.30)
+    ap=amber.node_tree.nodes.get("Principled BSDF")
+    ap.inputs["Emission Color"].default_value=(1,.54,.16,1)
+    ap.inputs["Emission Strength"].default_value=1.6
     warm=mat("Cream washable finish",(.78,.70,.57))
     brass=mat("Brushed brass",(.55,.32,.10),.35,.72)
     book=mat("Books and devotional cards",(.32,.08,.04))
@@ -125,6 +133,18 @@ def main():
     group=shop
     cabinet(9.38,2.04,1.18)
     display(1.78,9.82)
+    # Open, non-loadbearing metal divider at the low/high transition.
+    # Leave the entire east approach open; no floor threshold in the passage.
+    group=zoning
+    x0,x1,y=0.08,2.24,8.48
+    for x in (x0,x1):
+        cube("Divider anchored end post",x,y,1.04,.045,.045,2.08,edge)
+    for z in (.08,2.05):
+        cube("Divider horizontal frame",(x0+x1)/2,y,z,x1-x0,.035,.035,edge)
+    for i in range(1,20):
+        x=x0+(x1-x0)*i/20
+        cube("Divider vertical slim steel",x,y,1.065,.016,.026,1.93,edge,.003)
+    # No horizontal climbable grid in the child-accessible middle zone.
     # All variants have the same compact coffee function.
     group=coffee
     def bar(x,y,length,face=1,turn=False,angle=0):
@@ -168,15 +188,15 @@ def main():
                 cyl("Cup",x+face*.04,yy,z+.067,.045,.085,warm)
         for yy in (y-length/2+.04,y+length/2-.04):
             cube("Backbar graphite frame",x-face*.13,yy,1.40,.035,.035,1.03,edge)
-    # A: fixed portal backbar and parallel serving counter.
-    # B: short wall-attached peninsula.
-    # C: opposite-wall L-counter; portal is a seating niche.
+    # A: long portal lounge; service counter on opposite wall near hall.
+    # B: coffee peninsula at the far end of portal; more cafe tables.
+    # C: compact opposite-wall L-bar, opening toward the low hall.
     if v=="A":
-        backbar(.00,4.35,2.75,1);bar(1.48,4.35,2.70,-1)
+        backbar(5.43,6.63,2.05,-1);bar(3.92,6.63,2.05,1)
     elif v=="B":
-        backbar(.00,4.65,1.85,1);bar(1.35,3.55,2.70,1,False,-math.pi/2)
+        backbar(.00,6.98,1.18,1);bar(1.24,6.90,2.42,1,False,-math.pi/2)
     else:
-        backbar(5.43,4.25,2.60,-1);bar(3.92,4.25,2.45,1,True)
+        backbar(5.43,6.78,1.95,-1);bar(3.92,6.78,1.95,1,True)
     # Movable round/square tables and wipe-clean bentwood-inspired chairs.
     group=seating
     def chair(x,y,angle):
@@ -219,27 +239,43 @@ def main():
         cyl("High table weighted base",x,y,.035,.29,.06,edge)
         if stools:
             stool(x,y-.60);stool(x,y+.60)
+    def high_wall(x,y,length,face=-1):
+        cube("High wall bistro counter",x,y,1.06,.48,length,.055,oak,.025)
+        for yy in (y-length/2+.13,y+length/2-.13):
+            cube("High counter steel leg",x,yy,.52,.045,.045,1.0,edge)
+        for yy in (y-.43,y+.43):
+            stool(x+face*.54,yy)
+    def communal():
+        # Moveable paired tables can separate for courses or a party.
+        rug=mat("Flat removable commercial rug",(.22,.19,.15),.95)
+        cube("Flat weave rug concept",3.70,11.50,.009,2.25,2.80,.018,rug,.003)
+        for yy in (10.91,12.09):
+            cube("Modular shared table top",3.70,yy,.75,.86,1.16,.055,oak,.025)
+            for x in (3.38,4.02):
+                for y in (yy-.45,yy+.45):
+                    cube("Shared table black leg",x,y,.36,.045,.045,.70,edge)
+        for yy in (10.75,11.50,12.25):
+            chair(2.98,yy,-math.pi/2);chair(4.42,yy,math.pi/2)
     if v=="A":
-        bench(5.33,4.75,3.05)
-        for y in (4.02,5.48):sofa_table(4.39,y,-1)
-        for x,y in [(1.48,1.35),(3.36,1.65),(1.40,7.25)]:
-            table(x,y)
-        high_table(4.45,7.65)
-        high_table(3.55,11.02,False)
+        bench(.10,3.83,4.00,1)
+        for y in (2.40,3.83,5.25):sofa_table(1.14,y,1)
+        for y in (1.48,3.18,4.88):table(4.79,y)
+        high_table(4.72,10.48)
+        high_table(3.48,11.70,False)
     elif v=="B":
-        bench(5.33,5.22,2.75)
-        for y in (4.58,5.86):sofa_table(4.39,y,-1)
-        for x,y in [(1.43,1.35),(3.40,1.5),(1.52,7.00)]:
-            table(x,y,"square")
-        high_table(4.39,7.85)
-        high_table(3.60,11.02,False)
+        bench(.12,3.53,3.10,1)
+        for y in (2.78,4.25):sofa_table(1.17,y,1)
+        for y in (1.35,2.94,4.52,6.10):table(4.77,y,"square")
+        table(2.87,1.48)
+        high_wall(5.42,10.48,1.65,-1)
+        high_table(3.62,11.83,False)
     else:
-        bench(.36,4.38,3.0,1)
-        for y in (3.66,5.10):sofa_table(1.35,y,1)
-        for x,y in [(1.45,1.30),(3.22,1.50),(1.44,7.35)]:
-            table(x,y)
-        high_table(4.42,7.75)
-        high_table(3.58,11.02,False)
+        bench(.10,3.86,3.94,1)
+        for y in (2.38,3.86,5.30):sofa_table(1.15,y,1)
+        for y in (1.52,3.22,4.78):table(4.80,y)
+        high_wall(5.42,9.63,1.10,-1)
+        high_table(2.89,6.95,False)
+        communal()
     # French details and parish identity, no invented portrait.
     group=decor
     # Reversible finish, not a change to the measured V3 architecture.
@@ -259,12 +295,17 @@ def main():
     links.new(join.outputs[0],tex.inputs["Vector"]);links.new(tex.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
     bump=nodes.new("ShaderNodeBump");bump.inputs["Strength"].default_value=.22;bump.inputs["Distance"].default_value=.018
     links.new(tex.outputs["Fac"],bump.inputs["Height"]);links.new(bump.outputs["Normal"],nodes.get("Principled BSDF").inputs["Normal"])
-    cube("Reversible portal brick finish panel",-.365,4.025,1.36,.018,5.20,2.66,brick,0)
-    sy=4.35 if v=="A" else (5.0 if v=="B" else 4.38)
+    # Portal lower protective dado, upper brick, and right-wall washable band.
+    cube("Reversible portal brick finish panel",-.365,4.025,1.96,.018,5.20,1.42,brick,0)
+    cube("Portal child-resistant dado",-.35,4.025,.62,.034,5.20,1.24,sage,0)
+    cube("Portal dado top trim",-.32,4.025,1.24,.055,5.20,.045,oak)
+    cube("Opposite wall washable dado",5.708,4.25,.62,.034,8.35,1.24,panel,0)
+    cube("Opposite wall dado trim",5.68,4.25,1.24,.045,8.35,.04,oak)
+    sy=3.83 if v=="A" else (3.53 if v=="B" else 3.86)
     cube("Framed parish identity panel",-.31,sy,2.34,.065,1.95,.43,edge)
     cube("Cream parish panel",-.27,sy,2.34,.018,1.85,.34,warm)
     label("Cafe sign","Café de Mazenod",-.255,sy,2.34,.135,edge,math.pi/2)
-    fy=2.10 if v!="B" else 2.05
+    fy=1.99
     cube("Saint image location - schematic frame",-.33,fy,1.75,.06,.65,.82,oak)
     cube("Saint image placeholder",-.29,fy,1.75,.015,.55,.72,warm)
     cube("Cross vertical",-.272,fy,1.86,.018,.035,.31,brass)
@@ -276,21 +317,50 @@ def main():
     links.new(coord.outputs["Object"],scale.inputs[0]);links.new(scale.outputs[0],noise.inputs["Vector"])
     ramp=nodes.new("ShaderNodeValToRGB");ramp.color_ramp.elements[0].color=(.19,.085,.033,1);ramp.color_ramp.elements[1].color=(.43,.245,.11,1)
     links.new(noise.outputs["Fac"],ramp.inputs[0]);links.new(ramp.outputs[0],nodes.get("Principled BSDF").inputs["Base Color"])
-    # Suspended fixtures and warm light under the actual low ceiling.
-    for x,y in [(2.0,2.0),(4.0,2.0),(2.0,5.3),(4.0,5.3),(2.8,7.7)]:
-        rod("Pendant cord",(x,y,2.89),(x,y,2.43),.008,edge)
-        bpy.ops.mesh.primitive_cone_add(vertices=32,radius1=.19,radius2=.075,depth=.17,location=(x,y,2.35))
+    # A single lighting vocabulary: amber lanterns on portal, black pendants opposite.
+    def pointlight(name,x,y,z,power,color):
+        l=bpy.data.lights.new(name,"POINT");l.energy=power;l.color=color;l.shadow_soft_size=.16
+        o=bpy.data.objects.new(name,l);group.objects.link(o);o.location=(x,y,z)
+    for y in (2.75,4.00,5.25):
+        x=-.12
+        cube("Lantern wall plate",-.30,y,2.02,.04,.16,.20,edge)
+        rod("Lantern support",(-.29,y,2.13),(x,y,2.13),.016,edge)
+        cube("Amber lantern glass",x,y,1.95,.13,.14,.23,amber,.007)
+        for xx in (x-.078,x+.078):
+            for yy in (y-.084,y+.084):
+                rod("Lantern black frame",(xx,yy,1.81),(xx,yy,2.10),.011,edge)
+        cube("Lantern top",x,y,2.105,.18,.19,.045,edge)
+        cube("Lantern base",x,y,1.795,.18,.19,.045,edge)
+        pointlight("Amber wall lantern",.08,y,1.95,32,(1,.69,.38))
+    def pendant(x,y,z=2.30):
+        rod("Pendant cord",(x,y,2.89),(x,y,z+.10),.008,edge)
+        bpy.ops.mesh.primitive_cone_add(vertices=32,radius1=.20,radius2=.075,depth=.17,location=(x,y,z))
         ob=bpy.context.object;ob.name="Graphite pendant shade";ob.data.materials.append(edge);move(ob)
-        cyl("Warm diffuser",x,y,2.263,.155,.018,warm)
-        l=bpy.data.lights.new("Warm pendant","POINT");l.energy=35;l.color=(1,.82,.63);l.shadow_soft_size=.12
-        o=bpy.data.objects.new("Warm pendant light",l);group.objects.link(o);o.location=(x,y,2.22)
+        cyl("Warm diffuser",x,y,z-.087,.16,.018,amber)
+        pointlight("Warm pendant light",x,y,z-.14,45,(1,.80,.56))
+    for y in ((1.48,3.18,4.88) if v=="A" else ((1.35,2.94,4.52,6.10) if v=="B" else (1.52,3.22,4.78))):
+        pendant(4.78,y)
+    for x,y in ([(3.92,6.63)] if v=="A" else ([(1.24,6.90)] if v=="B" else [(3.92,6.78)])):
+        pendant(x,y)
+    # Retractable screen on low-end wall; the corridor at x>3.63 stays clear.
+    group=cinema
+    cube("Retractable screen housing",1.82,.12,2.72,2.68,.12,.12,edge)
+    cube("Ceiling projector bracket",1.82,4.05,2.78,.06,.06,.18,edge)
+    cube("Ceiling projector",1.82,4.05,2.63,.32,.25,.13,warm)
+    cube("Projector lens",1.82,3.91,2.63,.075,.035,.075,edge)
+    screen= cube("Screen deployed - optional cinema mode",1.82,.16,1.93,2.54,.018,1.43,warm,0)
+    screen.hide_render=True
+    screen.hide_set(True)
+    group=decor
     def extra_camera(name,location,target):
         c=bpy.data.cameras.new(name);c.lens=21
         ob=bpy.data.objects.new(name,c);bpy.data.collections["Cameras"].objects.link(ob)
         ob.location=location;ob.rotation_euler=(Vector(target)-ob.location).to_track_quat("-Z","Y").to_euler()
         return ob
     cameras.extend([extra_camera("07 Portal and coffee", (4.78,7.8,1.66),(.45,3.65,1.45)),extra_camera("08 Seating and opposite wall",(1.0,7.85,1.62),(4.35,3.45,1.35))])
+    film_cam=extra_camera("09 Cinema screen deployed",(2.75,6.95,1.62),(1.82,.15,1.82)) if v=="C" else None
     s["stage2_variant"]=v
+    s["interior_revision"]="V3 - French loft / Provence parish cafe"
     s["stage2_status"]="Furniture locations and dimensions schematic; not for procurement."
     s.view_settings.exposure=-.9
     for light in bpy.data.collections["Lights"].objects:
@@ -304,7 +374,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=str(out))
     errors=[]
     try:
-        bpy.ops.export_scene.gltf(filepath=str(out.with_suffix(".glb")),export_format="GLB",export_cameras=False,export_lights=False,export_apply=True)
+        bpy.ops.export_scene.gltf(filepath=str(out.with_suffix(".glb")),export_format="GLB",export_cameras=False,export_lights=False,export_apply=True,export_visible=True)
     except Exception as exc:errors.append("GLB: "+str(exc))
     # Same six V3 views plus two identical cafe detail cameras.
     cut_names=("Low right","Low end","Corridor right","Hall right before door","Hall right after door","Door lintel","Door jamb","Door header","Door leaf","ASSUMED opposite wall")
@@ -316,6 +386,12 @@ def main():
         s.camera=cam;s.render.filepath=str(out.parent/f"view-{i+1:02d}.png")
         try:bpy.ops.render.render(write_still=True)
         except Exception as exc:errors.append(f"view-{i+1:02d}: {exc}")
+    if film_cam:
+        screen.hide_set(False);screen.hide_render=False
+        s.camera=film_cam;s.render.filepath=str(out.parent/"view-09-cinema.png")
+        try:bpy.ops.render.render(write_still=True)
+        except Exception as exc:errors.append("cinema: "+str(exc))
+        screen.hide_render=True;screen.hide_set(True)
     if errors:raise RuntimeError("; ".join(errors))
 
 if __name__=="__main__":main()
