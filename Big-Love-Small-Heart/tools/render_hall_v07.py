@@ -395,15 +395,16 @@ if a.variant!='N':
     for xx,h,r,k in [(2.20,.24,.085,6),(2.65,.34,.10,7),(3.10,.21,.08,8)]:plant(xx,L-.10,SILL,h,r,'broad',k)
     box('Protected planter shelf outside portal passage',.16,5.78,1.86,.24,.34,.035,oak,.008)
     plant(.16,5.78,1.88,.30,.10,'trailing',11)
+    plant(.40,.16,.79,.18,.065,'broad',15)
     plant(2.65,7.93,.758,.20,.075,'broad',13)
     # No floor planter at kitchen door or entrance; optional bean bags omitted.
 
     # Longitudinal family-table acoustic island, leaving three pendant suspension gaps.
-    for xc in [1.73,3.57]:
-        box('Family acoustic island absorber',xc,7.93,HH-.027,1.56,1.58,.045,felt,.004)
-        for k in range(22):
-            box('Family island timber slat',xc-.735+k*.07,7.93,HH-.069,.037,1.58,.04,oak,.004)
-        acoustic_area+=1.56*1.58
+    for xc in [1.30,2.20,3.10,4.00]:
+        box('Family acoustic island absorber',xc,7.93,HH-.027,.80,1.58,.045,felt,.004)
+        for k in range(11):
+            box('Family island timber slat',xc-.35+k*.07,7.93,HH-.069,.037,1.58,.04,oak,.004)
+        acoustic_area+=.80*1.58
     # Compensate gallery rearrangement with two ceiling fields in main room.
     for yc in [1.35,3.55]:
         box('Main ceiling flush acoustic absorber',2.65,yc,H-.026,1.35,1.56,.04,felt,.004)
@@ -460,7 +461,7 @@ architect=[]
 architect.append(strip('Portal concealed linear graze',W/2,P+.06,clear-.041,W-.70,.028,(W/2,P-.06,1.90),46))
 architect.append(strip('Family timber wall light',.12,7.85,2.91,.035,1.65,(.02,7.85,1.70),26))
 architect.append(strip('Family timber opposite light',W-.12,7.85,2.91,.035,1.65,(W-.02,7.85,1.70),26))
-for x,y,face in [(.16,5.95,1),(W-.16,5.95,-1),(W-.16,3.70,-1)]:
+for x,y,face in [(W-.16,5.95,-1),(W-.16,4.03,-1)]:
     box('Small graphite architectural sconce',x,y,2.10,.13,.14,.18,dark,.012)
     for dz in [-1,1]:architect.append(spot('Warm limestone wall graze',(x+face*.04,y,2.10+dz*.10),(x-face*.12,y,2.10+dz*.55),15,.80,(1,.78,.53)))
 for x,y,w,h,z in gallery:
@@ -537,4 +538,4 @@ if a.variant=='A' and not a.preview:
 
 (out/'cameras.json').write_text(json.dumps({k:dict(location=list(o.location),rotation=list(o.rotation_euler),lens_mm=o.data.lens) for k,o in cams.items()},indent=2))
 (out/'materials.json').write_text(json.dumps({m.name:dict(diffuse=list(m.diffuse_color),roughness=m.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value) for m in bpy.data.materials if m.use_nodes and m.node_tree.nodes.get('Principled BSDF')},indent=2))
-(out/'parameters.json').write_text(json.dumps(dict(width=W,length=L,portal_start=P,portal_depth=D,low_height_assumed=H,high_height_assumed=HH,portal_clear_height_assumed=clear,kitchen_door_y_assumed=DOOR_Y,window_sill_assumed=SILL,nominal_seats=30 if a.variant!='N' else 0,verified_capacity=False,reference_photos_reviewed_visually=True,dimensions_verified=False,acoustic_wall_and_ceiling_gross_area_m2=round(acoustic_area,2),version='0.7',concept='Maison des petits saints',base='V0.6 A',lower_finish_by_zone=finishes,workshop_width_m=1.66,workshop_location='entrance left end wall',activity_all_furniture_retained=True,activity_relocated_chairs=1 if a.variant=='A' else 0),indent=2))
+(out/'parameters.json').write_text(json.dumps(dict(width=W,length=L,portal_start=P,portal_depth=D,low_height_assumed=H,high_height_assumed=HH,portal_clear_height_assumed=clear,kitchen_door_y_assumed=DOOR_Y,window_sill_assumed=SILL,nominal_seats=30 if a.variant!='N' else 0,verified_capacity=False,reference_photos_reviewed_visually=True,dimensions_verified=False,acoustic_wall_and_ceiling_gross_area_m2=round(acoustic_area,2),version='0.7',concept='Maison des petits saints',base='V0.6 A',lower_finish_by_zone=dict(finishes,workshop='deep olive painted boards',W1_near_entrance='painted olive boards'),workshop_width_m=1.66,workshop_location='entrance left end wall',activity_all_furniture_retained=True,activity_relocated_chairs=1 if a.variant=='A' else 0),indent=2))
