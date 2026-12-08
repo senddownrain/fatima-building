@@ -74,3 +74,21 @@ python -m pip install Pillow
 Встроенный imagegen использовал лист из подлинных кадров V8 `view-03`–`view-06`. Для A1 запросил светлый известняк, тёплый дуб, насыщенный оливковый текстиль, обновлённую мебель, крупную зелень и свет от трёх чёрных изогнутых бра. Для A2 использовал ту же сетку камер с оливковой вагонкой, библиотечной композицией, тёмным текстилем и тёплым деревом. Для обеих концепций запросил сохранить видимый лестничный контур, потолок, пол, двери, позиции банкетки, бара и витрины.
 
 На художественных листах машина показана на передней стойке и витрина местами выше геометрии V8. В Blender кофемашина расположена с рабочей стороны на задней столешнице, а стекло витрины осталось заподлицо. Изображения задают цвет, фактуру и свет. Размеры, оборудование и рабочие проходы представлены в BLEND и на схеме.
+
+Общая часть запроса imagegen
+
+```text
+Edit the supplied four-quadrant V8 render contact sheet as a four-view architectural design study. Square-like 4:3 landscape 2x2 contact sheet, edge-to-edge equal panels, in precisely the same order and from the same camera points: portal, parish history wall, short coffee bar, shop under stair. Keep the angular architecture, existing pale square floor tiles, height and shape of ceiling, long recessed portal bench with three bistro tables, door, front and rear bar footprints, stair silhouette, glass display counter and oak bookcases. Render tactile, modest French parish café with matte surfaces, rich handcrafted details, realistic plants and believable warmth. No people, invented archival imagery, new windows, structural openings, ornate restaurant fittings, or visible text except modest café signage. Three black curved arms over bench and no competing lanterns. Real compact polished-metal single-group espresso machine with independent grinder, oak plus black backbar and hidden warm lighting. Shop and library easily recognizable in last panel.
+```
+
+Для A1
+
+```text
+French Stone & Oak. Portal behind olive textured banquette clad in pale cream honed large-format limestone with fine joints and soft tonal variation, cream mineral plaster, warm honey oak, matte dark steel, aged brass frame lights, scanned-looking bentwood or spindle chairs, large leafy planted focal points. Archived pictures remain warm blank conservation mats. Cool ambient window daylight, warm layers of 2900 K practical light.
+```
+
+Для A2
+
+```text
+Maison de Mazenod. Portal's lower wall gets closely spaced vertical muted olive tongue-and-groove paneling, cream above. Tactile warm oak library details and door rails, old olive/stained oak gallery backing with quiet neutral blank conservation mats and thin brass lights, deeper olive woven upholstery, interleaved books, warm auburn leather cushion, softer shaded light and restrained local warm oak cladding. Less stone, library-like ambience, modest French parish identity.
+```
