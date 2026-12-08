@@ -10,7 +10,8 @@ param(
     [string[]] $Views,
     [switch] $SmokeOnly,
     [switch] $ScenesOnly,
-    [switch] $ReuseScenes
+    [switch] $ReuseScenes,
+    [switch] $OverwriteViews
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,7 +79,7 @@ try {
         if (!$ScenesOnly) {
             Write-Host "Rendering $style"
             $render = @($scene) + $runner + $quality + @('--output',$target)
-            if ($ReuseScenes) { $render += '--skip-existing' }
+            if ($ReuseScenes -and !$OverwriteViews) { $render += '--skip-existing' }
             if ($Views.Count) { $render += @('--views') + $Views }
             Invoke-CheckedBlender $render (Join-Path $target 'render.log')
         }

@@ -301,6 +301,9 @@ def light_scene(palette):
     for ob in bpy.data.collections["Integrated light and tactile detail"].objects:
         if ob.name.startswith("Backbar concealed shelf LED"):
             ob.location.z += .16
+            ob.location.x += .077
+            if ob.type == "LIGHT":
+                ob.rotation_euler.y = math.radians(10)
     for ob in bpy.data.collections["Decor and light"].objects:
         if ob.type != "LIGHT":
             continue
@@ -391,7 +394,7 @@ def build(palette, assets):
     scene["interior_revision"] = f"V9 {palette} — {PALETTES[palette][0]}"
     scene["architecture_basis"] = "Variant A V8 a61b6be, provisional 16-riser model"
     scene["shop_zoning"] = "Open stair threshold, steel oak cabinet end and planted edge"
-    camera("V9 Coffee station front", (4.32, 4.91, 1.70), (5.03, 6.77, 1.22), lens=21)
+    camera("V9 Coffee station front", (4.32, 4.91, 1.70), (5.03, 6.77, 1.32), lens=20)
     camera("V9 Coffee station overhead", (4.63, 6.77, 5.1), (4.63, 6.77, .05), ortho=3.90)
     scene.camera = bpy.data.objects[VIEW_NAMES["01-church-entry"]]
 
@@ -421,7 +424,7 @@ def render(view, path, scale=100):
         temporary_objects += [ob for ob in bpy.data.collections["Decor and light"].objects
                               if ob.type != "LIGHT" and ob.location.z > 2.0]
         temporary_objects += [ob for ob in bpy.data.collections["Coffee and service"].objects
-                              if any(part in ob.name for part in ("shelf", "menu", "graphite", "Wheel-thrown",
+                              if any(part in ob.name for part in ("shelf", "menu", "graphite", "apron", "Wheel-thrown",
                                                                  "pitcher")) and ob.location.z > 1.40]
         temporary_objects += [ob for ob in bpy.data.collections["Integrated light and tactile detail"].objects
                               if ob.type != "LIGHT" and ob.name.startswith("Backbar concealed")]

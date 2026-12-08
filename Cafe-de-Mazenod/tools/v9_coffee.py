@@ -66,6 +66,9 @@ def build_bar(collection, oak, black, stone, work, porcelain):
     for n in range(13):
         box("Fridge toe-kick air slot", (5.159, fridge_center-.18+n*.030, .082), (.009, .019, .042), rubber, .001)
     box("Rear backbar finish panel", (5.710, BAR_Y, 1.483), (.020, 1.89, 1.061), stone, .001)
+    return_top = collection.objects["Short return top"]
+    return_top.location.x = 4.570
+    return_top.dimensions.x = .539
     for obj in collection.objects:
         if obj.name.startswith("Backbar wall shelf"):
             obj.location.z += .16
@@ -74,6 +77,9 @@ def build_bar(collection, oak, black, stone, work, porcelain):
         elif obj.name.startswith("Backbar graphite frame"):
             obj.scale.z *= 1.18
             obj.location.z += .09
+    for z in (1.59, 1.98):
+        box("Backbar oak apron conceals LED channel", (5.277, BAR_Y, z-.036),
+            (.026, 1.91, .062), oak, .003)
 
     # Oscar II size envelope. The casing and trim are original V9 geometry.
     mx, my, mz = 5.401, 6.133, .950
