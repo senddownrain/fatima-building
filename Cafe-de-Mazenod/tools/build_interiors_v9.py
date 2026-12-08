@@ -26,7 +26,7 @@ VIEW_NAMES = {
     "04-parish-history": "V7 composed story wall",
     "05-bar": "V9 Coffee station front",
     "06-shop-library": "V5 07 Shop library",
-    "07-tall-hall": "V5 05 Tall hall",
+    "07-tall-hall": "V9 Tall hall",
     "08-high-seating": "V8 high social counter",
     "09-youth": "V6 youth near low screen",
     "10-evening": "V5 03 Portal",
@@ -329,6 +329,10 @@ def camera(name, pos, target, lens=None, ortho=None):
     return cam
 
 
+def tall_hall_camera():
+    return camera("V9 Tall hall", (1.55, 8.86, 1.70), (3.48, 12.12, 2.91), lens=14.5)
+
+
 def configure_cycles(samples, requested="AUTO", time_limit=0.0):
     from _cycles import with_openimagedenoise
 
@@ -394,6 +398,7 @@ def build(palette, assets):
     scene["interior_revision"] = f"V9 {palette} — {PALETTES[palette][0]}"
     scene["architecture_basis"] = "Variant A V8 a61b6be, provisional 16-riser model"
     scene["shop_zoning"] = "Open stair threshold, steel oak cabinet end and planted edge"
+    tall_hall_camera()
     camera("V9 Coffee station front", (4.32, 4.91, 1.70), (5.03, 6.77, 1.32), lens=20)
     camera("V9 Coffee station overhead", (4.63, 6.77, 5.1), (4.63, 6.77, .05), ortho=3.90)
     scene.camera = bpy.data.objects[VIEW_NAMES["01-church-entry"]]
