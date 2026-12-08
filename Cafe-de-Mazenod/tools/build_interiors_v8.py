@@ -14,6 +14,7 @@ def main():
     parser.add_argument("--variant",choices=("A",),required=True)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--smoke-only",action="store_true")
+    parser.add_argument("--scene-only",action="store_true",help="Save the furnished scene without exporting or rendering")
     parser.add_argument("--local-views",action="store_true")
     args=parser.parse_args(sys.argv[sys.argv.index("--")+1:])
     s=bpy.context.scene
@@ -808,6 +809,7 @@ def main():
         bpy.ops.render.render(write_still=True)
         return
     bpy.ops.wm.save_as_mainfile(filepath=str(out))
+    if args.scene_only:return
     errors=[]
     try:
         opts=dict(filepath=str(out.with_suffix(".glb")),export_format="GLB",export_cameras=False,export_lights=False,export_apply=True)

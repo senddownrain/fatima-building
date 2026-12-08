@@ -1,0 +1,67 @@
+name: Café de Mazenod — Interior V9
+
+on:
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: Cycles sample cap
+        default: "24"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  interiors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: Cafe-de-Mazenod
+    env:
+      BLENDER_VERSION: "5.3.1"
+      SAMPLES: ${{ inputs.samples }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install official Blender and prepare textures
+        run: |
+          set -euo pipefail
+          release="https://download.blender.org/release/Blender5.3"
+          archive="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          curl -fsSL --retry 3 "$release/$archive" -o "$RUNNER_TEMP/$archive"
+          curl -fsSL --retry 3 "$release/blender-$BLENDER_VERSION.sha256" -o "$RUNNER_TEMP/SHA256SUMS"
+          (cd "$RUNNER_TEMP" && grep -F "$archive" SHA256SUMS | sha256sum --check)
+          tar -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+          python -m pip install Pillow
+          python tools/get_assets_v9.py output/v9-assets
+      - name: Rebuild the V8 baseline and smoke-render the portal
+        run: |
+          set -euo pipefail
+          python tools/build_room_v5.py --check --long-risers 16
+          blender -b --python-exit-code 1 --python tools/build_room_v5.py -- --preview --long-risers 16 --output "$RUNNER_TEMP/architecture.blend"
+          blender -b "$RUNNER_TEMP/architecture.blend" --python-exit-code 1 --python tools/build_interiors_v8.py -- --variant A --scene-only --output "$RUNNER_TEMP/v8.blend"
+          blender -b "$RUNNER_TEMP/v8.blend" --python-exit-code 1 --python tools/build_interiors_v9.py -- --palette A1 --assets output/v9-assets --output output/interior-v9 --device CPU --smoke
+          test -s output/interior-v9/smoke.png
+      - name: Render both palette studies and build comparisons
+        run: |
+          set -euo pipefail
+          [[ "$SAMPLES" =~ ^[0-9]+$ ]] && (( SAMPLES >= 4 && SAMPLES <= 4096 ))
+          for palette in A1 A2; do
+            destination="output/interior-v9/$palette"
+            blender -b "$RUNNER_TEMP/v8.blend" --python-exit-code 1 --python tools/build_interiors_v9.py -- --palette "$palette" --assets output/v9-assets --output "$destination" --device CPU --samples "$SAMPLES" --scene-only
+            blender -b "$destination/interior.blend" --python-exit-code 1 --python tools/build_interiors_v9.py -- --output "$destination" --device CPU --samples "$SAMPLES"
+            test -s "$destination/interior.blend"
+            test -s "$destination/interior.glb"
+          done
+          python tools/compare_interiors_v9.py output/interior-v9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cafe-interior-v9
+          path: Cafe-de-Mazenod/output/interior-v9
+          if-no-files-found: warn
+          retention-days: 30
