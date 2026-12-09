@@ -92,7 +92,8 @@ def build_sheets(out,base,previews):
 
 def archive(out):
     package=out/"hall-v08-brick-timber.zip"
-    with ZipFile(package,"w",compression=ZIP_DEFLATED,compresslevel=5) as z:
+    temporary=out/".hall-v08-brick-timber.tmp"
+    with ZipFile(temporary,"w",compression=ZIP_DEFLATED,compresslevel=5) as z:
         for name in ("model.blend","parameters.json","cameras.json","render-settings.json"):
             z.write(out/name,name)
         for name in FRAMES:
@@ -111,12 +112,13 @@ def archive(out):
             for p in (PROJECT/root).rglob("*"):
                 if p.is_file():
                     z.write(p,p.relative_to(PROJECT).as_posix())
-    with ZipFile(package) as z:
+    with ZipFile(temporary) as z:
         invalid=z.testzip()
         if invalid:
             raise OSError(f"Invalid entry {invalid}")
-    with package.open("rb") as f:
+    with temporary.open("rb") as f:
         digest=hashlib.file_digest(f,"sha256").hexdigest()
+    temporary.replace(package)
     (out/"hall-v08-brick-timber.sha256").write_text(f"{digest}  {package.name}\n",encoding="ascii")
     print(f"{package.name} | {package.stat().st_size} bytes | SHA-256 {digest}")
 

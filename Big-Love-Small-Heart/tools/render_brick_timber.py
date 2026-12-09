@@ -154,6 +154,8 @@ def architecture(args):
         if obj.name.startswith(("Long wall","Window wall","Window sill wall","Window head wall",
                                 "Entrance wall","Entrance lintel")):
             obj.data.materials[0]=cove
+        if obj.name.startswith("Window frame"):
+            obj.location.y-=.002
     window=new_shared("W-window / vertical oak")
     surface=L-.016
     sill,head=.90,2.50
@@ -200,6 +202,12 @@ def architecture(args):
     # The existing cross retains its position. A thin plaster fillet closes its former stone field.
     gallery=bpy.data.collections["Gallery"]
     box(gallery,"Crucifix / recessed warm plaster field",W-.018,3.670,1.857,.022,.78,1.28,cove,.004)
+    # Give the transverse piece a shallow lap so its visible face clears the upright.
+    bpy.data.objects["Crucifix horizontal"].location.x=bpy.data.objects["Crucifix upright"].location.x-.003
+    title=bpy.data.objects["Editable Belarusian hall name"]
+    title.data.body="Вялікая любоў\nу маленькім сэрцы"
+    title.data.size=.084
+    title.location.z=2.411
 
 
 def artwork():
