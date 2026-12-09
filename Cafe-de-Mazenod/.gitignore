@@ -1,0 +1,5 @@
+**/__pycache__/
+/output/
+*.blend1
+*.blend2
+02_Архитектура/preview.blend

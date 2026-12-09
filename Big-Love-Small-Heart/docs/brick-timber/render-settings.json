@@ -1,0 +1,192 @@
+{
+  "C1-day": {
+    "pixels": [
+      1800,
+      1200
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 259.5,
+    "time_limit": 230,
+    "scene": "Day",
+    "camera": "C1"
+  },
+  "C1-evening": {
+    "pixels": [
+      1800,
+      1200
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 244.1,
+    "time_limit": 230,
+    "scene": "Evening",
+    "camera": "C1"
+  },
+  "C2-day": {
+    "pixels": [
+      1800,
+      1200
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 182.8,
+    "time_limit": 175,
+    "scene": "Day",
+    "camera": "C2"
+  },
+  "C3-gallery": {
+    "pixels": [
+      1500,
+      1000
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 178.7,
+    "time_limit": 175,
+    "scene": "Evening",
+    "camera": "C3"
+  },
+  "C4-portal": {
+    "pixels": [
+      1500,
+      1000
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 130.8,
+    "time_limit": 125,
+    "scene": "Evening",
+    "camera": "C4"
+  },
+  "C5-family": {
+    "pixels": [
+      1500,
+      1000
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 133.1,
+    "time_limit": 125,
+    "scene": "Evening",
+    "camera": "C5"
+  },
+  "workshop-detail": {
+    "pixels": [
+      1500,
+      1000
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 163.0,
+    "time_limit": 155,
+    "scene": "Day",
+    "camera": "C6"
+  },
+  "workshop-activity": {
+    "pixels": [
+      1500,
+      1000
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 160.8,
+    "time_limit": 155,
+    "scene": "Activity",
+    "camera": "C8"
+  },
+  "table-study": {
+    "pixels": [
+      1500,
+      1000
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 24.1,
+    "time_limit": 155,
+    "scene": "Table study",
+    "camera": "T1-T2"
+  },
+  "table-joined": {
+    "pixels": [
+      1500,
+      1000
+    ],
+    "max_samples": 48,
+    "adaptive_threshold": 0.06599999964237213,
+    "denoiser": "OIDN CPU",
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure_ev": 0.17000000178813934,
+    "device_backend": "CPU",
+    "devices": [],
+    "blender": "5.3.1",
+    "seconds": 35.0,
+    "time_limit": 155,
+    "scene": "Table study",
+    "camera": "T2-J"
+  }
+}

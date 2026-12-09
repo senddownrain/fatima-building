@@ -1,0 +1,78 @@
+name: Big Love Small Heart - Interior V0.5 A-B
+on:
+  workflow_dispatch:
+  push:
+    branches: [hall/interior-v05]
+    paths:
+      - '.github/workflows/hall-interior-v05.yml'
+permissions:
+  contents: read
+concurrency:
+  group: hall-interior-v05
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CPU Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender fonts-dejavu-core python3-numpy
+      - name: Quick A preview and chair detail
+        run: |
+          python3 -m py_compile Big-Love-Small-Heart/tools/render_hall_v05.py Big-Love-Small-Heart/tools/compare_v05.py
+          blender -b --python-exit-code 1 --python Big-Love-Small-Heart/tools/render_hall_v05.py -- --variant A --preview --output "$PWD/preview"
+          for f in C1-day.png chair-table-detail.png chair-rear-detail.png; do test -s "preview/$f"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hall-v05-preview
+          path: preview/
+          retention-days: 30
+  render:
+    needs: preview
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [A, B]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CPU Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender fonts-dejavu-core python3-numpy
+      - name: Render V0.5 A/B
+        run: |
+          blender -b --python-exit-code 1 --python Big-Love-Small-Heart/tools/render_hall_v05.py -- --variant ${{ matrix.variant }} --output "$PWD/hall-output"
+          for f in model.blend parameters.json cameras.json materials.json C1-day.png C1-evening.png C2-day.png C3-day.png C4-evening.png C5-day.png; do test -s "hall-output/$f"; done
+          if [ "${{ matrix.variant }}" = A ]; then
+            for f in chair-table-detail.png chair-rear-detail.png child-activity.png child-activity.blend; do test -s "hall-output/$f"; done
+          fi
+          blender -b "$PWD/hall-output/model.blend" --python-expr "import bpy; assert bpy.context.scene.camera is not None"
+          cp Big-Love-Small-Heart/README_V05.md hall-output/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hall-v05-${{ matrix.variant }}
+          path: hall-output/
+          retention-days: 30
+  comparison:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hall-v05-*
+          path: renders
+      - run: python -m pip install Pillow
+      - run: python Big-Love-Small-Heart/tools/compare_v05.py renders comparison
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hall-v05-comparison-and-plan
+          path: comparison/
+          retention-days: 30

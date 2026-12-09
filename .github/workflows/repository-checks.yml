@@ -1,0 +1,45 @@
+name: Repository source checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/repository-checks.yml'
+      - 'Big-Love-Small-Heart/**'
+      - 'Cafe-de-Mazenod/**'
+      - 'docs/cafe/**'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Python syntax, reference manifest and preview files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import ast
+          import hashlib
+          import re
+          from pathlib import Path
+
+          hall = Path("Big-Love-Small-Heart")
+          projects = [hall, Path("Cafe-de-Mazenod")]
+          for project in projects:
+              for script in (project / "tools").glob("*.py"):
+                  ast.parse(script.read_text(encoding="utf-8-sig"), filename=str(script))
+          for preview_dir in [hall / "previews", Path("docs/cafe/previews")]:
+              for preview in preview_dir.rglob("*.jpg"):
+                  data = preview.read_bytes()
+                  assert data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"), preview
+                  assert len(data) <= 2 * 1024 * 1024, preview
+          manifest = (hall / "references-manifest.md").read_text(encoding="utf-8")
+          entries = re.findall(r"^\| `([^`]+)` \| [^|]+ \| Git и локально \| `([a-f0-9]{64})` \|$", manifest, re.M)
+          assert entries, "missing canonical reference entries"
+          for relative, expected in entries:
+              path = hall / "references" / relative
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, path
+          PY

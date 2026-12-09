@@ -1,0 +1,25 @@
+{
+  "source": "V0.8 limestone / packed blend",
+  "base_commit": "5f516ca2d71b2dfd3abef2cd80df2de74a45c454",
+  "room_m": [
+    5.3,
+    9.25,
+    2.65,
+    3.4
+  ],
+  "portal_depth_m": 0.58,
+  "clear_height_m": 2.35,
+  "chairs": 30,
+  "modular_tables": 5,
+  "family_tables": 1,
+  "dado_height_m": 1.1,
+  "board_pitch_m": 0.115,
+  "brick_pitch_m": [
+    0.249,
+    0.074
+  ],
+  "brick": "clay",
+  "entry": "wide",
+  "table_profile_m": 0.037,
+  "as_built_verified": false
+}

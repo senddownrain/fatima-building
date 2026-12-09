@@ -1,0 +1,60 @@
+name: Big Love Small Heart - Interior V0.4 A-B
+on:
+  workflow_dispatch:
+  push:
+    branches: [hall/interior-v04]
+    paths:
+      - '.github/workflows/hall-interior-v04.yml'
+      - 'Big-Love-Small-Heart/**'
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [N, A, B]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+      - name: Render provisional hall
+        run: |
+          python3 -m py_compile Big-Love-Small-Heart/tools/render_hall_v04.py
+          blender -b --python-exit-code 1 --python Big-Love-Small-Heart/tools/render_hall_v04.py -- --variant ${{ matrix.variant }} --output "$PWD/hall-output"
+          test -s hall-output/model.blend
+          test -s hall-output/parameters.json
+          test -s hall-output/C1-day.png
+          test -s hall-output/C2-day.png
+          if [ "${{ matrix.variant }}" != N ]; then
+            for f in C1-evening C3-day C4-evening C5-day; do test -s "hall-output/$f.png"; done
+          fi
+          if [ "${{ matrix.variant }}" = A ]; then
+            for f in chair-table-detail.png child-activity.png child-activity.blend; do test -s "hall-output/$f"; done
+          fi
+          cp Big-Love-Small-Heart/README_V04.md hall-output/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hall-v04-${{ matrix.variant }}
+          path: hall-output/
+          retention-days: 30
+  comparison:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hall-v04-*
+          path: renders
+      - run: python -m pip install Pillow
+      - run: python Big-Love-Small-Heart/tools/compare_v04.py renders comparison
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hall-v04-comparison-and-plans
+          path: comparison/
+          retention-days: 30

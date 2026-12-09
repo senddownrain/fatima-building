@@ -1,0 +1,96 @@
+name: Café de Mazenod — Interior V5 — French Loft & Library
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cafe/interior-v5
+    paths:
+      - '.github/workflows/cafe-interiors-v5.yml'
+      - 'Cafe-de-Mazenod/tools/*v5.py'
+      - 'Cafe-de-Mazenod/03_Планировка/Варианты/INTERIOR_V5_IMPLEMENTATION.md'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Cafe-de-Mazenod
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+      - name: Check both counts and render one small frame
+        run: |
+          python3 -m py_compile tools/build_room_v5.py tools/build_interiors_v5.py tools/compare_interiors_v5.py
+          python3 tools/build_room_v5.py --check
+          python3 tools/build_room_v5.py --check --long-risers 16
+          blender -b --python-exit-code 1 --python tools/build_room_v5.py -- --preview --long-risers 16 --output /tmp/v5-architecture.blend
+          blender -b /tmp/v5-architecture.blend --python-exit-code 1 --python tools/build_interiors_v5.py -- --variant A --smoke-only --output output/smoke/preview.blend
+          test -s output/smoke/smoke.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cafe-v5-smoke
+          path: Cafe-de-Mazenod/output/smoke/
+          if-no-files-found: warn
+  render:
+    needs: smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [A, B]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: Cafe-de-Mazenod
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save input documents
+        run: |
+          mkdir -p output/interior
+          cp 01_Обмеры/room.json output/interior/
+          cp 02_Архитектура/ASSUMPTIONS.md output/interior/
+          cp 03_Планировка/Варианты/INTERIOR_V5*.md output/interior/
+          cp 03_Планировка/Варианты/SACRISTY_STYLE_REFERENCE.md output/interior/
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+      - name: Build preliminary Architecture V5 stair hypothesis
+        run: blender -b --python-exit-code 1 --python tools/build_room_v5.py -- --preview --long-risers 16 --output /tmp/v5-architecture.blend
+      - name: Furnish and render
+        run: |
+          extra=""
+          if [ "${{ matrix.variant }}" = A ]; then extra="--local-views"; fi
+          blender -b /tmp/v5-architecture.blend --python-exit-code 1 --python tools/build_interiors_v5.py -- --variant ${{ matrix.variant }} --output output/interior/preview.blend $extra
+          test -s output/interior/preview.blend
+          test -s output/interior/preview.glb
+          for n in 01 02 03 04 05 06 07 08 09 10; do test -s "output/interior/view-$n.png"; done
+          test -s output/interior/detail-coffee.png
+          if [ "${{ matrix.variant }}" = A ]; then test "$(find output/interior -name 'local-*.png' | wc -l)" -eq 9; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cafe-interior-v5-${{ matrix.variant }}
+          path: Cafe-de-Mazenod/output/interior/
+          if-no-files-found: error
+          retention-days: 30
+  compare:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cafe-interior-v5-*
+          path: renders
+      - run: python -m pip install Pillow
+      - run: python Cafe-de-Mazenod/tools/compare_interiors_v5.py renders comparisons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cafe-interior-v5-comparisons
+          path: comparisons/
+          retention-days: 30
