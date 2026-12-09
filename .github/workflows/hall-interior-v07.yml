@@ -1,0 +1,92 @@
+name: Big Love Small Heart - Interior V0.7
+on:
+  workflow_dispatch:
+  push:
+    branches: [hall/interior-v07]
+    paths:
+      - '.github/workflows/hall-interior-v07.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hall-interior-v07
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender fonts-dejavu-core python3-numpy python3-pil
+      - name: Day and evening preview
+        run: |
+          python3 -m py_compile Big-Love-Small-Heart/tools/render_hall_v07.py Big-Love-Small-Heart/tools/compare_v07.py
+          blender -b --python-exit-code 1 --python Big-Love-Small-Heart/tools/render_hall_v07.py -- --preview --output "$PWD/preview"
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image,ImageStat
+          for n in ('C1-day.png','C1-evening.png'):
+              with Image.open('preview/'+n) as im:
+                  im.load()
+                  g=im.convert('L')
+                  lo,hi=g.getextrema()
+                  print(n,im.size,'mean luminance',ImageStat.Stat(g).mean[0])
+                  assert hi-lo>40,'Blank or unreadable render'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hall-v07-preview
+          path: preview/
+          retention-days: 30
+  render:
+    needs: preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender fonts-dejavu-core python3-numpy python3-pil
+      - name: Single V0.7 interior final series
+        run: |
+          blender -b --python-exit-code 1 --python Big-Love-Small-Heart/tools/render_hall_v07.py -- --output "$PWD/hall-output"
+          for f in model.blend workshop-activity.blend parameters.json cameras.json materials.json; do test -s "hall-output/$f"; done
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image
+          for n in ('C1-day','C1-evening','C2-day','C3-gallery','C4-portal','C5-family','workshop-detail','workshop-activity'):
+              with Image.open('hall-output/'+n+'.png') as im: im.load()
+          PY
+          cp Big-Love-Small-Heart/README_V07.md hall-output/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hall-v07-final
+          path: hall-output/
+          retention-days: 30
+  comparison:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: hall-v07-final
+          path: renders
+      - name: Fetch actual V0.6 A
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: hall-v06-A
+          path: prior-A
+          run-id: 47945165974
+          github-token: ${{ github.token }}
+      - run: python -m pip install Pillow
+      - run: python Big-Love-Small-Heart/tools/compare_v07.py renders comparison prior-A
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hall-v07-comparison
+          path: comparison/
+          retention-days: 30

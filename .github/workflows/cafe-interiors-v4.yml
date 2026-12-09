@@ -1,0 +1,71 @@
+name: Café de Mazenod — Interior V4 — D E F
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cafe/interior-v4
+    paths:
+      - '.github/workflows/cafe-interiors-v4.yml'
+      - 'Cafe-de-Mazenod/tools/build_interiors_v4.py'
+      - 'Cafe-de-Mazenod/tools/compare_interiors_v4.py'
+      - 'Cafe-de-Mazenod/03_Планировка/Варианты/INTERIOR_V4.md'
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [D, E, F]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: Cafe-de-Mazenod
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save brief and source parameters
+        run: |
+          mkdir -p output/interior
+          cp 01_Обмеры/room.json output/interior/
+          cp 02_Архитектура/ASSUMPTIONS.md output/interior/
+          cp 03_Планировка/Варианты/INTERIOR_V4.md output/interior/
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+      - name: Generate the unchanged Architecture V3 base
+        run: |
+          python3 -m py_compile tools/build_interiors_v4.py
+          python3 tools/build_room.py --check
+          blender -b --python-exit-code 1 --python tools/build_room.py -- --preview --output /tmp/cafe-architecture.blend
+      - name: Furnish and render
+        run: |
+          blender -b /tmp/cafe-architecture.blend --python-exit-code 1 --python tools/build_interiors_v4.py -- --variant ${{ matrix.variant }} --output output/interior/preview.blend
+          test -s output/interior/preview.blend
+          test -s output/interior/preview.glb
+          for n in 01 02 03 04 05 06 07 08 09; do test -s "output/interior/view-$n.png"; done
+      - name: Upload available outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cafe-interior-v4-${{ matrix.variant }}
+          path: Cafe-de-Mazenod/output/interior/
+          if-no-files-found: error
+          retention-days: 30
+  compare:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cafe-interior-v4-*
+          path: renders
+      - run: python -m pip install Pillow
+      - run: python Cafe-de-Mazenod/tools/compare_interiors_v4.py renders comparisons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cafe-interior-v4-comparisons
+          path: comparisons/
+          retention-days: 30

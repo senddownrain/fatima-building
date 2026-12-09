@@ -1,0 +1,56 @@
+name: Café de Mazenod — Interior V3 — coherent French loft
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cafe/stage-1-architecture
+    paths:
+      - '.github/workflows/cafe-interiors.yml'
+      - 'Cafe-de-Mazenod/tools/build_interiors.py'
+      - 'Cafe-de-Mazenod/03_Планировка/Варианты/**'
+permissions:
+  contents: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [A, B, C]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: Cafe-de-Mazenod
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save brief and source parameters
+        run: |
+          mkdir -p output/interior
+          cp 01_Обмеры/room.json output/interior/
+          cp 02_Архитектура/ASSUMPTIONS.md output/interior/
+          cp 03_Планировка/Варианты/README.md output/interior/STAGE2.md
+          cp 03_Планировка/Варианты/EXPERIMENTS_V3.md output/interior/EXPERIMENTS_V3.md
+          cp 03_Планировка/Варианты/${{ matrix.variant }}/README.md output/interior/LAYOUT.md
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+      - name: Generate the unchanged Architecture V3 base
+        run: |
+          python3 tools/build_room.py --check
+          blender -b --python-exit-code 1 --python tools/build_room.py -- --preview --output /tmp/cafe-architecture.blend
+      - name: Furnish and render
+        run: |
+          blender -b /tmp/cafe-architecture.blend --python-exit-code 1 --python tools/build_interiors.py -- --variant ${{ matrix.variant }} --output output/interior/preview.blend
+          test -s output/interior/preview.blend
+          test -s output/interior/preview.glb
+          for n in 01 02 03 04 05 06 07 08; do test -s "output/interior/view-$n.png"; done
+          if [ "${{ matrix.variant }}" = C ]; then test -s output/interior/view-09-cinema.png; fi
+      - name: Upload available outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cafe-interior-v3-${{ matrix.variant }}
+          path: Cafe-de-Mazenod/output/interior/
+          if-no-files-found: error
+          retention-days: 7

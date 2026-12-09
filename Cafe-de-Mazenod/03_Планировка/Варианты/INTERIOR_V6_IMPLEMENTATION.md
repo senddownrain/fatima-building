@@ -1,0 +1,8 @@
+# Interior V6 — implementation notes
+V6 continues the successful V5 commit 4767d21ede8e4553acfde462a0e0e88295861107; architecture and room.json unchanged.
+- A keeps the original bar, oak soffit finish, 4.42 m banquette and open tall hall. B adds a short guest-side slatted divider at y=8.70, x=1.55–2.25; the nominal 0.835 m barista aisle remains open, not a confirmed working/egress clearance.
+- Youth moves to the low end facing the retractable screen; first portal table is removed during this scenario. Group table is temporary. Real accessory storage location is still unknown.
+- Gallery placeholders are explicitly labelled ARCHIVE; no invented photos. Two wall compositions, two soffit finishes, R1–R4, optional high wall seating replacing one ordinary table and reading corner. Acoustic panels at other table locations; absorption not calculated.
+- Seven new photo originals are not present in the V5 repository, and were not attached to this request. Their catalog is preserved in the full brief. No claim of visual inspection of original photos. Golden crucifix and St Eugène portrait remain approval-dependent; no invented portrait.
+- A 11 main images and nine local images; B 3 main images; BLEND/GLB and JPG comparisons. One small smoke render, then CPU 40 samples with denoising disabled. Existing stair 16-riser hypothesis is retained, not construction data.
+- Pending visual review, actual queue/door/headroom/route measurements, stability and child safety, fire properties, heating, wiring, plumbing and acoustic measurements. Procedural materials rather than photographic textures. No separate artistic generation.

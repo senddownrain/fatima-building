@@ -1,0 +1,87 @@
+name: Café de Mazenod — Interior V8 — Atmosphere and natural zoning
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cafe/interior-v8
+    paths:
+      - '.github/workflows/cafe-interiors-v8.yml'
+      - 'Cafe-de-Mazenod/tools/*v8.py'
+      - 'Cafe-de-Mazenod/03_Планировка/Варианты/INTERIOR_V8_IMPLEMENTATION.md'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: Cafe-de-Mazenod
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender with bounded downloads and mirror fallback
+        run: |
+          apt_options=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          download_packages() {
+            sudo timeout --kill-after=20s 4m apt-get "${apt_options[@]}" update -qq &&
+            sudo timeout --kill-after=20s "$1" apt-get "${apt_options[@]}" install -y --download-only --no-install-recommends blender python3-numpy
+          }
+          if ! download_packages 8m; then
+            echo "::warning::Primary Ubuntu mirror slow or unavailable; trying archive.ubuntu.com"
+            sudo sed -i -E 's#mirror\+file:/etc/apt/apt-mirrors\.txt|https?://azure\.archive\.ubuntu\.com/ubuntu/?#http://archive.ubuntu.com/ubuntu/#g' /etc/apt/sources.list.d/ubuntu.sources
+            download_packages 15m
+          fi
+          sudo apt-get install -y --no-download --no-install-recommends blender python3-numpy
+          blender --version
+      - name: Check both counts and render one small frame
+        run: |
+          python3 -m py_compile tools/build_room_v5.py tools/build_interiors_v8.py tools/compare_interiors_v8.py
+          python3 tools/build_room_v5.py --check
+          python3 tools/build_room_v5.py --check --long-risers 16
+          blender -b --python-exit-code 1 --python tools/build_room_v5.py -- --preview --long-risers 16 --output /tmp/v5-architecture.blend
+          blender -b /tmp/v5-architecture.blend --python-exit-code 1 --python tools/build_interiors_v8.py -- --variant A --smoke-only --output output/smoke/preview.blend
+          test -s output/smoke/smoke.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cafe-v8-smoke
+          path: Cafe-de-Mazenod/output/smoke/
+          if-no-files-found: warn
+      - name: Save input documents
+        run: |
+          mkdir -p output/interior
+          cp 01_Обмеры/room.json output/interior/
+          cp 02_Архитектура/ASSUMPTIONS.md output/interior/
+          cp 03_Планировка/Варианты/INTERIOR_V5*.md 03_Планировка/Варианты/INTERIOR_V6*.md 03_Планировка/Варианты/INTERIOR_V7*.md 03_Планировка/Варианты/INTERIOR_V8*.md output/interior/
+          cp 03_Планировка/Варианты/SACRISTY_STYLE_REFERENCE.md output/interior/
+      - name: Furnish and render
+        run: |
+          blender -b /tmp/v5-architecture.blend --python-exit-code 1 --python tools/build_interiors_v8.py -- --variant A --output output/interior/preview.blend --local-views
+          test -s output/interior/preview.blend
+          test -s output/interior/preview.glb
+          nums="01 02 03 04 05 06 07 08 09 10 11"
+          for n in $nums; do test -s "output/interior/view-$n.png"; done
+          test "$(find output/interior -name 'local-*.png' | wc -l)" -eq 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cafe-interior-v8-A
+          path: Cafe-de-Mazenod/output/interior/
+          if-no-files-found: error
+          retention-days: 30
+  compare:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cafe-interior-v8-*
+          path: renders
+      - run: python -m pip install Pillow
+      - run: python Cafe-de-Mazenod/tools/compare_interiors_v8.py renders comparisons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cafe-interior-v8-comparisons
+          path: comparisons/
+          retention-days: 30
