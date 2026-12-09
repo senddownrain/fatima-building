@@ -13,7 +13,7 @@ from mathutils import Vector
 
 sys.path.insert(0,str(Path(__file__).parent))
 import render_local as studio
-from hall_v08_surfaces import bump, dressed_stone, mix, noise, paint, ramp, shader, timber
+from hall_v08_surfaces import botany, bump, dressed_stone, mix, noise, paint, ramp, shader, timber
 
 PROJECT=studio.PROJECT
 ASSETS=PROJECT/"assets"/"brick-timber"/"gallery"
@@ -45,9 +45,9 @@ def get_args():
     parser.add_argument("--profile",choices=["build","preview","final"],default="final")
     parser.add_argument("--device",choices=["auto","cpu"],default="auto")
     parser.add_argument("--views",nargs="+",choices=list(VIEWS),default=DEFAULT)
-    parser.add_argument("--brick",choices=["clay","chalk"],default="clay")
-    parser.add_argument("--entry",choices=["frame","wide"],default="frame")
-    parser.add_argument("--seconds",type=int,help="Cy‌cles sampling budget per view")
+    parser.add_argument("--brick",choices=["clay","chalk"])
+    parser.add_argument("--entry",choices=["frame","wide"])
+    parser.add_argument("--seconds",type=int,help="Cycles sampling budget per view")
     parser.add_argument("--threads",type=int,default=0)
     return parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
 
@@ -252,11 +252,18 @@ def workshop():
     col=bpy.data.collections["Workshop"]
     ochre=mat("Workshop / ochre glazed craft",(.51,.28,.053),.40)
     teal=mat("Workshop / turquoise glazed craft",(.054,.283,.273),.37)
-    for x,material in [(.178,ochre),(.622,teal)]:
-        vessel=studio.lathe("Workshop / display pottery",(x,.147,1.302),
-                            [(.012,0),(.025,.002),(.030,.022),(.028,.052),
-                             (.023,.058),(.019,.051),(.021,.017),(.002,.006)],[material],24)
-        move_to(vessel,col)
+    vessel=studio.lathe("Workshop / display pottery",(.178,.147,1.302),
+                        [(.012,0),(.025,.002),(.030,.022),(.028,.052),
+                         (.023,.058),(.019,.051),(.021,.017),(.002,.006)],[ochre],24)
+    move_to(vessel,col)
+    materials=bpy.data.materials
+    before=set(bpy.data.objects)
+    botany("Workshop / tiny shelf cutting",(.622,.157,1.298),.113,.037,"herb",705,
+           teal,materials["Dark dry potting soil"],
+           [materials["Leaf / olive green 1"],materials["Leaf / olive green 2"]],
+           materials["Fine warm stems"],materials["Leaf midrib"])
+    for obj in set(bpy.data.objects)-before:
+        move_to(obj,col)
 
 
 def steel_frame(col,x,y,dx,dy,steel,pad,labeled=False):
@@ -348,6 +355,7 @@ def furniture():
 def configure_views():
     cams={o["view_id"]:o for o in bpy.data.objects if o.type=="CAMERA" and "view_id" in o}
     for key,loc,target,lens in [
+        ("C2",(2.87,7.36,1.64),(2.65,1.70,1.42),25),
         ("C3",(.66,2.79,1.60),(5.15,4.11,1.78),24),
         ("C5",(1.13,6.52,1.70),(2.86,8.64,1.83),24),
         ("C8",(2.76,2.51,1.65),(1.18,.67,1.21),25),
@@ -379,6 +387,8 @@ def run():
     args.output.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str((args.model or args.base).resolve()))
     bpy.context.window.scene=bpy.data.scenes["Day"]
+    args.brick=args.brick or bpy.context.scene.get("brick_finish","clay")
+    args.entry=args.entry or bpy.context.scene.get("entry_cladding","frame")
     if not args.model:
         architecture(args)
         artwork()
@@ -390,6 +400,8 @@ def run():
     backend,devices=studio.choose_device(args)
     profile=SimpleNamespace(profile=args.profile,threads=args.threads)
     if not args.model:
+        bpy.data.scenes["Day"]["brick_finish"]=args.brick
+        bpy.data.scenes["Day"]["entry_cladding"]=args.entry
         for mode,view in [("Day","C1-day"),("Evening","C1-evening"),
                           ("Activity","workshop-activity"),("Table study","table-study")]:
             scene=bpy.data.scenes[mode]
