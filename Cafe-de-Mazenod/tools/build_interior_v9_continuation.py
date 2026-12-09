@@ -257,7 +257,8 @@ def seat_options(m):
     target = center(P3_CHAIR)
     source = bpy.data.collections["Open spiritual library and reading"]
     chair_obj = next(obj for obj in source.objects if obj.name.startswith("Compact reading armchair"))
-    shift = Matrix.Translation((*target,0)) @ Matrix.Rotation(math.pi/2,4,"Z") @ Matrix.Translation((-1.92,-11.76,0))
+    # Rotate the existing chair's +X seating direction toward the café (-Y).
+    shift = Matrix.Translation((*target,0)) @ Matrix.Rotation(-math.pi/2,4,"Z") @ Matrix.Translation((-1.92,-11.76,0))
     for obj in (chair_obj,bpy.data.objects["Cognac reading cushion"]):
         instance = obj.copy()
         p3.objects.link(instance)
