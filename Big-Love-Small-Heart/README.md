@@ -1,5 +1,8 @@
-# Big Love Small Heart – Interior V0.3 (provisional)
-Separate hall direction; cafe files untouched. Same geometry, chairs, camera positions and layout for A/B. A timber portal; B thin warm mineral facing with timber reveals. N is neutral architectural reference, not photo-validated.
-Inputs: user V0.3 brief 2026-12-07; V0.2 and 18 original photos were not present in the repository. No direct comparison with photos or measurements. Dimensions 5.30 x 9.25 m, main 6.12 m, portal 0.58 m, high zone 2.55 m are working hypotheses. Heights 2.65 and 3.40 m, portal underside 2.35 m, kitchen door offset 4.42 m, window/doors/radiator placement and shape assumed, floor finish schematic. Existing crucifix and chair design schematic. Gallery uses blank placeholders. 
-Nominal furniture 5 x 4 + 10 = 30; not safe/approved capacity. Pull-out chair envelopes and secondary passage constraints especially at window and outside table rows need on-site verification. No buffet in this first run because of limited space. No claim of 36–40 or 55 occupancy. Conceptual alternative layouts in comparison artifact, not certified.
-Acoustic wall sections: oak slats, gaps, dark absorber backing; actual absorption data, fire properties, cleaning and mounting require verification. Light levels not calculated; provisional warm lighting. No construction or procurement authorization.
+# Big Love — Small Heart
+
+Приходской зал «Вялікая любоў у маленькім сэрцы». [V0.8](README_V08.md) развивает [V0.7](README_V07.md), с которой унаследованы габариты, расположение проёмов и схема мебели. Размеры уточняются натурными обмерами.
+
+- [Воспроизводимый локальный Blender и рендеры](README_V08.md)
+- [Брифы по версиям](docs/)
+- [Архивные сравнения и референсы](references/README.md)
+- [Источники портретов, шрифт и лицензии](assets/v08/README.md)
